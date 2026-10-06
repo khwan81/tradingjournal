@@ -1126,6 +1126,12 @@ html, body { overflow-x: hidden; }
 .cl-wrap .cl-in { padding-left: 26px; }
 .cl-wrap .cl-in.s { width: 148px; }
 .cl-in:focus { outline: none; border-color: var(--accent); }
+.cl-sign {
+  flex: none; width: 36px; height: 36px; border-radius: 8px; padding: 0;
+  background: var(--bg3); border: 1px solid var(--border2); color: var(--text2);
+  font-family: var(--font); font-size: 16px; line-height: 1; cursor: pointer;
+}
+.cl-sign.on { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); background: var(--red-bg); }
 .cl-in::placeholder { color: var(--text3); }
 .cl-in.auto { border-style: dashed; color: var(--text2); }
 .cl-in[readonly] { color: var(--text3); }
@@ -1274,6 +1280,7 @@ html, body { overflow-x: hidden; }
   .cl-row.sub .n { padding-left: 0; }
   .cl-wrap { flex: 1 1 0; min-width: 0; }
   .cl-in, .cl-in.s, .cl-wrap .cl-in.s { flex: 1 1 0; width: auto; min-width: 0; }
+  .cl-sign { min-height: 0; width: 44px; height: 40px; font-size: 18px !important; }
   .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%) translateY(-60px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
   .form-row.cols-2 { grid-template-columns: 1fr; }
@@ -1729,7 +1736,7 @@ import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, q
  *   - 변동 지출 = 수입 − 고정 − 저축·투자 이동 − 현금성 잔고 변화 (역산)
  *   - monthly / monthly_liab SSOT · 비정규화 박제 · 체인 재계산 유지
  * ══════════════════════════════════════════════════════ */
-const APP_VERSION = 'v2.0-1';
+const APP_VERSION = 'v2.0-2';
 
 const firebaseConfig = {
   apiKey:            "AIzaSyAeRy5MJOLLF3uK_xaN_UeIt5p1kA_KwEA",
@@ -1794,6 +1801,8 @@ function showApp()   { $loading.style.display = 'none'; $login.style.display = '
 /* ── 포맷 ──────────────────────────────────────────── */
 function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function fmtNum(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+/* 유출 금액 표기: 양수 → −1,000 / 음수(유입) → +1,000 — '−' + fmtNum(음수)의 '−-' 이중 부호 방지 */
+function fmtOut(n) { return fmtSigned(-(Number(n) || 0)); }
 function fmtSigned(n) { const v = Math.round(Number(n) || 0); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('ko-KR'); }
 function fmtKo(n) {
   const v = Math.round(Number(n) || 0); const a = Math.abs(v); const sign = v < 0 ? '−' : '';
@@ -2229,10 +2238,10 @@ function renderCfSheet() {
   html += line('급여', '마감 때 직접 입력', fmtNum(cf.salary));
   if (cf.extra) html += line('기타 수입', '상여 · 환급 · 부업 등', fmtNum(cf.extra));
   html += fixedListHtml(cf, ym);
-  html += line('변동 지출 <span class="badge auto">역산</span>', '', cf.variable != null ? '−' + fmtNum(cf.variable) : '—', 'neg', 'h');
+  html += line('변동 지출 <span class="badge auto">역산</span>', '', cf.variable != null ? fmtOut(cf.variable) : '—', cf.variable != null && cf.variable < 0 ? 'pos' : 'neg', 'h');
   for (const e of evs) html += line(`<span class="ev-color" style="background:${escapeHtml(e.tag.color || '#5b8def')}"></span>${escapeHtml(e.tag.name)}`, `그중 · ${monthOf(ym)}월분`, fmtNum(e.sum));
   html += line('<span class="dim">나머지</span>', '카드·현금 · 고정 차액 포함', cf.rest != null ? fmtNum(cf.rest) : '—', 'dim');
-  html += line('저축·투자로 이동 <span class="badge auto">결산</span>', '추적 자산 입출금 합', '−' + fmtNum(cf.saving), 'neg', 'h');
+  html += line('저축·투자로 이동 <span class="badge auto">결산</span>', '추적 자산 입출금 합 · 회수가 크면 +', fmtOut(cf.saving), cf.saving < 0 ? 'pos' : 'neg', 'h');
   html += line(`남은 현금 <small class="muted">= 현금성 잔고 변화</small>`, '', cf.delta != null ? fmtSigned(cf.delta) : '—', cf.delta != null ? (cf.delta >= 0 ? 'pos' : 'neg') : '', 'tot');
   html += `</div>`;
   if (cf.delta == null) html += `<p class="note-line">전월(${ymLabel(prevYm(ym))}) 현금성 잔고가 없어 변동 지출을 계산할 수 없습니다. 전월 마감을 먼저 해주세요.</p>`;
@@ -2247,7 +2256,7 @@ function fixedListHtml(cf, ym) {
   const items = cf.fixed.slice().sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
   const tot = cf.fixedSum || 1; const inc = cf.incomeSum || 0;
   const events = items.filter(i => i.kind === 'event').length;
-  let html = `<div class="cf-line h tap" data-fixed-toggle><span class="n">고정 지출 <span class="badge auto">정기 ${items.length}건${events ? ` · 경조사 ${events}` : ''}</span>${inc ? `<small>수입의 ${Math.round(tot / inc * 100)}%${prev ? ` · 전월 ${fmtSigned(tot - (prev.fixedSum != null ? Number(prev.fixedSum) : (prev.fixed || []).reduce((x, i) => x + (Number(i.amount) || 0), 0)))}` : ''}</small>` : ''}</span><span class="a neg">−${fmtNum(tot)}</span><span class="chev">${fixedCollapsed ? '▸' : '▾'}</span></div>`;
+  let html = `<div class="cf-line h tap" data-fixed-toggle><span class="n">고정 지출 <span class="badge auto">정기 ${items.length}건${events ? ` · 경조사 ${events}` : ''}</span>${inc ? `<small>수입의 ${Math.round(tot / inc * 100)}%${prev ? ` · 전월 ${fmtSigned(tot - (prev.fixedSum != null ? Number(prev.fixedSum) : (prev.fixed || []).reduce((x, i) => x + (Number(i.amount) || 0), 0)))}` : ''}</small>` : ''}</span><span class="a neg">${fmtOut(tot)}</span><span class="chev">${fixedCollapsed ? '▸' : '▾'}</span></div>`;
   if (!items.length) return html + `<div class="cf-line"><span class="n dim">정기 지출 없음 — 설정 › 정기 지출에서 등록</span></div>`;
   if (fixedCollapsed) return html;
   // 분류별 묶기 (소계 큰 순), 분류 안은 금액 순
@@ -2563,7 +2572,7 @@ function closeRenderRows(full) {
           const isStartRow = !r.pv || !!r.ex?.isStart;
           html += isStartRow
             ? `<div class="cl-row sub"><div class="n">원금 <span class="badge">시작월</span> <span class="muted">지금까지 넣은 돈 누적 · ${r.cur !== 'KRW' ? '원화로 입력 · ' : ''}비우면 잔고와 같음</span></div>${wrapIn('KRW', `<input class="cl-in" data-prn="${i}" data-cur="KRW" inputmode="numeric" placeholder="= 잔고 ${r.cur !== 'KRW' ? '(원화)' : ''}" value="${r.principal != null ? fmtNum(r.principal) : ''}">`)}</div>`
-            : `<div class="cl-row sub"><div class="n">입출금 <span class="muted">이번 달 넣은(+)·뺀(−) 돈 · 원금에 누적</span></div>${wrapIn(r.cur, `<input class="cl-in" data-dep="${i}" data-cur="${r.cur}" inputmode="decimal" placeholder="0" value="${r.deposit ? fmtNative(r.deposit, r.cur) : ''}">`)}</div>`;
+            : `<div class="cl-row sub"><div class="n">입출금 <span class="muted">이번 달 넣은(+)·뺀(−) 돈 · 원금에 누적</span></div>${wrapIn(r.cur, `<input class="cl-in" data-dep="${i}" data-cur="${r.cur}" inputmode="decimal" placeholder="0" value="${r.deposit ? fmtNative(r.deposit, r.cur) : ''}">`)}<button type="button" class="cl-sign${r.deposit < 0 ? ' on' : ''}" data-sign="${i}" title="입금(+) / 출금(−) 전환" aria-label="부호 전환">±</button></div>`;
         }
         if (a.trackPerformance) html += `<div class="cl-calc" id="cl-calc-${i}"></div>`;
       });
@@ -2578,6 +2587,12 @@ function closeRenderRows(full) {
     $r.querySelectorAll('[data-dep]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur); const i = +el.dataset.dep; CL.rows[i].deposit = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
     $r.querySelectorAll('[data-prn]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur); const i = +el.dataset.prn; CL.rows[i].principal = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
     $r.querySelectorAll('[data-liab]').forEach(el => el.addEventListener('input', () => { fmtLive(el); const i = +el.dataset.liab; CL.liabRows[i].balance = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
+    $r.querySelectorAll('[data-sign]').forEach(b => {
+      b.addEventListener('pointerdown', e => e.preventDefault());   // 입력칸 포커스·키보드 유지
+      b.addEventListener('click', () => { const el = $r.querySelector(`[data-dep="${b.dataset.sign}"]`); if (!el) return; const v = el.value.trim();
+        el.value = v.startsWith('-') ? v.slice(1) : '-' + v; el.dispatchEvent(new Event('input')); });
+    });
+    $r.querySelectorAll('[data-dep]').forEach(el => el.addEventListener('input', () => { const b = $r.querySelector(`[data-sign="${el.dataset.dep}"]`); if (b) b.classList.toggle('on', el.value.trim().startsWith('-')); }));
     $r.querySelectorAll('[data-fxreset]').forEach(el => el.addEventListener('click', () => { const i = +el.dataset.fxreset; const r = CL.rows[i]; const now = fxRate(r.cur); if (!now) { showToast('현재 환율이 없습니다 — 설정에서 갱신'); return; } r.rate = now; $(`cl-rate-${i}`).textContent = fmtNum(now); closeUpdatePreview(); closeSaveDraft(); showToast(`${r.cur} 환율 ${fmtNum(now)} 적용`); }));
   }
   closeUpdatePreview();
@@ -2667,8 +2682,8 @@ function closeRenderStep2() {
     html += keepStamped
       ? `<div class="cl-warn"><b>정기 지출이 마감 이후 바뀌었어요</b>${list}<br><span class="dim">과거 달이라 박제값을 유지합니다.</span> <button class="btn-s" id="btn-apply-master" style="height:26px;margin-left:6px;">이 달에 반영</button></div>`
       : `<div class="cl-warn"><b>정기 지출 변경 반영</b>${list}<br><span class="dim">이 달만 예전 금액으로 두려면 고정 지출 › 이번 달만 에서 수정</span></div>`; }
-  html += `<div class="cf-line tap" data-ov="fixed"><span class="n">고정 지출 <span class="badge auto">정기 ${fix.length}건</span><small>${fix.map(i => `${escapeHtml(i.name)}${i.kind === 'event' ? `(${monthOf(ym)}월)` : ''}`).join(' · ') || '정기 지출 없음'}</small></span><span class="a neg">−${fmtNum(fixedSum)}</span><span class="chev">›</span></div>`;
-  html += line(`저축·투자로 이동 <span class="badge auto">결산</span>`, '추적 자산 입출금 합', '−' + fmtNum(saving), 'neg');
+  html += `<div class="cf-line tap" data-ov="fixed"><span class="n">고정 지출 <span class="badge auto">정기 ${fix.length}건</span><small>${fix.map(i => `${escapeHtml(i.name)}${i.kind === 'event' ? `(${monthOf(ym)}월)` : ''}`).join(' · ') || '정기 지출 없음'}</small></span><span class="a neg">${fmtOut(fixedSum)}</span><span class="chev">›</span></div>`;
+  html += line(`저축·투자로 이동 <span class="badge auto">결산</span>`, '추적 자산 입출금 합 · 회수가 크면 +', fmtOut(saving), saving < 0 ? 'pos' : 'neg');
   html += line('현금성 잔고 변화', cashNow != null && cashPrev != null ? `${fmtNum(cashNow)} − ${fmtNum(cashPrev)}` : cashNow == null ? '현금성 계좌 잔고 없음' : `전월(${ymLabel(prevYm(ym))}) 잔고 없음`, delta != null ? fmtSigned(delta) : '—', delta != null ? (delta >= 0 ? 'pos' : 'neg') : '');
   html += line(`→ 변동 지출 <span class="badge auto">역산</span>`, ev ? `이벤트 ${fmtNum(ev)} · 고정 차액 포함` : '고정 차액 포함', variable != null ? fmtNum(variable) : '—', 'neg', 'tot');
   $('close-summary').innerHTML = html;
