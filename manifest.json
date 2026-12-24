@@ -1,4 +1,5 @@
 {
+  "id": "/tradingjournal/",
   "name": "Trading",
   "short_name": "Trading",
   "description": "거래 기록, 손익 분석, R값 통계",

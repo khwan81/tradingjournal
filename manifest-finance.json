@@ -1,7 +1,8 @@
 {
+  "id": "/tradingjournal/finance.html",
   "name": "Finance",
   "short_name": "Finance",
-  "description": "수입·지출 기록, 손익, 재무상태",
+  "description": "금융·투자 자산, 현금흐름, 재무상태",
   "start_url": "/tradingjournal/finance.html",
   "scope": "/tradingjournal/",
   "display": "standalone",
@@ -33,6 +34,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-finance.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "screenshots": [],

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Finance</title>
 
 <!-- PWA -->
@@ -1097,6 +1097,9 @@ html, body { overflow-x: hidden; }
 .modal.modal-closing { max-width: 620px; }
 .modal-confirm { max-width: 420px; }
 .modal-body { max-height: calc(100dvh - 160px); overflow-y: auto; }
+@media (max-width: 700px) {
+  .modal-body { max-height: none; overflow: visible; padding: 14px 16px; }
+}
 .steps { display: flex; gap: 6px; padding: 0 0 10px; }
 .steps span { flex: 1; height: 3px; border-radius: 2px; background: var(--bg4); }
 .steps span.on { background: var(--accent); }
@@ -1142,7 +1145,8 @@ html, body { overflow-x: hidden; }
 .cl-calc b { font-weight: 500; }
 .cl-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border2);
+  padding: 12px 0 2px; margin-top: 8px; border-top: 1px solid var(--border2);
+  position: sticky; bottom: 0; background: var(--bg2); z-index: 4;
 }
 .cl-foot .nw small { display: block; color: var(--text2); font-size: var(--fs-xs); }
 .cl-foot .nw b { font-size: var(--fs-xl); }
@@ -1269,12 +1273,12 @@ html, body { overflow-x: hidden; }
 
 @media (max-width: 700px) {
   .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .kpi-grid.k3 { grid-template-columns: 1fr 1fr 1fr; }
-  .kpi-card { padding: 10px 12px; }
-  .kpi-card .value { font-size: var(--fs-2xl); }
+  .kpi-grid.k3 { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .kpi-card { padding: 10px 10px; }
+  .kpi-card .value { font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
   .two-col { grid-template-columns: 1fr; }
-  .sv-table { grid-template-columns: 1.4fr 1fr 0.9fr 0.9fr; }
-  .sv-table .c-dep { display: none; } /* 입출금 열 숨김 */
+  .sv-table { grid-template-columns: 1.4fr 1fr 0.9fr 0.85fr; gap: 6px 6px; }
+  .sv-table .c-dep { display: none; }
   .cl-row { flex-wrap: wrap; row-gap: 6px; }
   .cl-row .n { flex: 1 1 100%; }
   .cl-row.sub .n { padding-left: 0; }
@@ -1284,8 +1288,61 @@ html, body { overflow-x: hidden; }
   .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%) translateY(-60px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
   .form-row.cols-2 { grid-template-columns: 1fr; }
-  .chart-box { height: 170px; }
+  .chart-box { height: 175px; }
+  .hero-val { font-size: 24px; }
+  .hero-sub-grid { gap: 8px; }
+  .hero-sub-item .v { font-size: 14px; }
+  .head-row-fixed.stack-mob { flex-direction: column; align-items: stretch; gap: 8px; }
+  .head-row-fixed.stack-mob .seg-inline { display: grid; grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ── v2.1 미니멀 컴포넌트 (금융·투자 우선 + Zero Layout Shift) ── */
+.hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hero-lbl { font-size: var(--fs-xs); color: var(--text2); }
+.hero-val { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-top: 2px; }
+.hero-meta { font-size: var(--fs-xs); color: var(--text2); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hero-sub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.hero-sub-item { min-width: 0; }
+.hero-sub-item .l { font-size: var(--fs-xs); color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-sub-item .v { font-size: 16px; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head-row-fixed { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; min-width: 0; }
+.head-row-fixed .ttl { font-size: var(--fs-lg); font-weight: 600; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.head-sub-line { font-size: var(--fs-xs); color: var(--text2); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg-inline { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--bg3); gap: 2px; flex-shrink: 0; }
+.seg-btn { background: transparent; border: none; color: var(--text2); font-family: var(--font); font-size: var(--fs-xs); padding: 4px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; min-height: 0 !important; }
+.seg-btn.active { background: var(--bg2); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.inv-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border); }
+.inv-split-col { min-width: 0; }
+.inv-split-col .l { font-size: var(--fs-xs); color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inv-split-col .v { font-size: var(--fs-lg); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inv-split-col .s { font-size: var(--fs-xs); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.comp-sec { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+.comp-total { font-size: var(--fs-xs); color: var(--text2); margin-bottom: 6px; }
+.re-link-strip {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; border-radius: var(--card-radius); background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text2); font-family: var(--font); font-size: var(--fs-sm); cursor: pointer; text-align: left;
+}
+.re-link-strip b { color: var(--text); font-weight: 600; white-space: nowrap; }
+.re-collapse { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--card-radius); overflow: hidden; }
+.re-collapse > summary {
+  list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.re-collapse > summary::-webkit-details-marker { display: none; }
+.re-collapse-body { padding: 12px 16px 16px; border-top: 1px solid var(--border); }
+.re-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 600px) { .re-grid { grid-template-columns: repeat(2, 1fr); } }
+.re-grid .cell { min-width: 0; }
+.re-grid .cell .l { font-size: var(--fs-xs); color: var(--text2); }
+.re-grid .cell .v { font-size: var(--fs-lg); font-weight: 600; margin-top: 2px; }
+.chart-foot-ctrl { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.chk-inline { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-xs); color: var(--text2); cursor: pointer; user-select: none; }
+.chk-inline input { min-height: 0 !important; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+.cl-fixed-details { margin: 6px 0 4px; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; }
+.cl-fixed-details > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: var(--fs-sm); color: var(--text2); }
+.cl-fixed-details > summary::-webkit-details-marker { display: none; }
+.sv-mob-sub { display: none; font-size: var(--fs-2xs); color: var(--text3); margin-top: 1px; }
+@media (max-width: 700px) { .sv-mob-sub { display: block; } }
 </style>
 </head>
 <body>
@@ -1322,14 +1379,13 @@ html, body { overflow-x: hidden; }
 
 <div id="app">
   <div class="top-header">
-    <h1>💰 Finance</h1>
+    <h1>Finance</h1>
     <div class="user-info">
-      <button class="btn-theme-toggle" id="btn-theme-toggle" title="테마 전환" aria-label="테마 전환"></button>
-      <a class="btn-app-switch" href="/tradingjournal/" title="Trading으로 이동">
-        <span class="sw-icon">📈</span><span class="sw-label">Trading</span>
+      <a class="btn-app-switch" id="link-trading" href="/tradingjournal/" title="Trading으로 이동">
+        <span class="sw-label">Trading ↗</span>
       </a>
-      <button class="btn-logout" id="btn-settings" title="설정">⚙ 설정</button>
-      <span id="user-email"></span>
+      <button class="btn-theme-toggle" id="btn-theme-toggle" title="테마 전환" aria-label="테마 전환"></button>
+      <button class="btn-logout" id="btn-settings" title="설정">설정</button>
       <button class="btn-logout" id="btn-logout">로그아웃</button>
     </div>
   </div>
@@ -1342,40 +1398,31 @@ html, body { overflow-x: hidden; }
   </div>
 
   <div class="tab-bar" role="tablist">
-    <button class="tab active" data-tab="home"     role="tab">홈</button>
-    <button class="tab"        data-tab="cashflow" role="tab">현금흐름</button>
-    <button class="tab"        data-tab="closing"  role="tab">결산</button>
-    <button class="tab"        data-tab="analysis" role="tab">분석</button>
+    <button class="tab active" data-tab="home"     role="tab" aria-selected="true">홈</button>
+    <button class="tab"        data-tab="closing"  role="tab" aria-selected="false">결산</button>
+    <button class="tab"        data-tab="cashflow" role="tab" aria-selected="false">현금흐름</button>
+    <button class="tab"        data-tab="analysis" role="tab" aria-selected="false">분석</button>
   </div>
 
-  <!-- ═══ 홈 ═══ -->
+  <!-- ═══ 홈 (금융·투자 최우선, 1스크롤 미니멀) ═══ -->
   <div class="tab-content active" id="tab-home">
     <div class="stack">
-      <div class="card" id="home-todo-card">
-        <div class="card-head">이번 달 할 일 <small id="home-todo-count"></small></div>
+      <div class="card" id="home-todo-card" style="display:none;">
+        <div class="card-head">확인 필요 <small id="home-todo-count"></small></div>
         <div class="todo-list" id="home-todo-list"></div>
       </div>
-      <div class="kpi-grid" id="home-kpi"></div>
+      <div class="card" id="home-hero"></div>
+      <div class="card" id="home-invest-card"></div>
       <div class="card" id="home-flow-card" style="display:none;">
-        <div class="card-head" id="home-flow-head">수입이 어디로</div>
+        <div class="card-head"><span id="home-flow-head">수입이 어디로</span><small id="home-flow-note"></small></div>
         <div class="flow-bar" id="home-flow-bar"></div>
         <div class="legend" id="home-flow-legend"></div>
       </div>
-      <div class="two-col">
-        <div class="card">
-          <div class="card-head">금융자산 구성 <small id="home-donut-sub">부동산 제외</small></div>
-          <div class="chart-box donut"><canvas id="home-donut"></canvas></div>
-          <div class="legend" id="home-donut-legend" style="margin-top:8px;"></div>
-        </div>
-        <div class="card">
-          <div class="card-head">추적 자산 <small><button class="btn-s subtle" data-goto="closing:savings" style="height:24px;">결산 ›</button></small></div>
-          <div class="kpi-grid k3" id="home-tracked" style="gap:6px;"></div>
-        </div>
-      </div>
-      <div class="card" id="home-events-card">
+      <div class="card" id="home-events-card" style="display:none;">
         <div class="card-head"><span id="home-events-title">이벤트</span> <small id="home-events-cnt"></small></div>
         <div class="todo-list" id="home-events-list"></div>
       </div>
+      <button type="button" class="re-link-strip" id="home-re-strip" style="display:none;" data-goto="closing:bs"></button>
     </div>
   </div>
 
@@ -1399,28 +1446,27 @@ html, body { overflow-x: hidden; }
     </div>
   </div>
 
-  <!-- ═══ 결산 ═══ -->
+  <!-- ═══ 결산 (투자·추적 자산 우선 → 재무상태) ═══ -->
   <div class="tab-content" id="tab-closing">
     <div class="subtab-bar" data-group="closing">
       <div class="subtab-list">
-        <button class="subtab active" data-subtab="bs">재무상태</button>
-        <button class="subtab" data-subtab="savings">자산결산</button>
+        <button class="subtab active" data-subtab="savings">자산결산</button>
+        <button class="subtab" data-subtab="bs">재무상태</button>
       </div>
       <div class="subtab-action">
         <button class="btn-p" id="btn-cl-close">마감</button>
       </div>
     </div>
-    <div class="subpane active" id="cl-bs"><div class="stack" id="cl-bs-body"></div></div>
-    <div class="subpane" id="cl-savings" style="display:none;"><div class="stack" id="cl-sv-body"></div></div>
+    <div class="subpane active" id="cl-savings"><div class="stack" id="cl-sv-body"></div></div>
+    <div class="subpane" id="cl-bs" style="display:none;"><div class="stack" id="cl-bs-body"></div></div>
   </div>
 
-  <!-- ═══ 분석 ═══ -->
+  <!-- ═══ 분석 (2서브탭 단순화: 순자산 / 현금흐름) ═══ -->
   <div class="tab-content" id="tab-analysis">
     <div class="subtab-bar" data-group="analysis">
       <div class="subtab-list">
-        <button class="subtab active" data-subtab="cf">현금흐름</button>
-        <button class="subtab" data-subtab="nw">순자산</button>
-        <button class="subtab" data-subtab="tr">추적 자산</button>
+        <button class="subtab active" data-subtab="nw">순자산</button>
+        <button class="subtab" data-subtab="cf">현금흐름</button>
       </div>
       <div class="subtab-action chips" id="an-period">
         <button class="chip-btn" data-n="6">6M</button>
@@ -1428,50 +1474,56 @@ html, body { overflow-x: hidden; }
         <button class="chip-btn" data-n="0">ALL</button>
       </div>
     </div>
-    <div class="subpane active" id="an-cf">
+    <div class="subpane active" id="an-nw">
+      <div class="stack">
+        <div class="card">
+          <div class="head-row-fixed stack-mob">
+            <span class="ttl">순자산 추이</span>
+            <div class="seg-inline" id="an-nw-modes">
+              <button type="button" class="seg-btn active" data-nwmode="fin">금융 성장</button>
+              <button type="button" class="seg-btn" data-nwmode="decomp">증감 분해</button>
+              <button type="button" class="seg-btn" data-nwmode="stack">전체 구성</button>
+            </div>
+          </div>
+          <div class="head-sub-line" id="an-nw-sub">금융 순자산 성장 (부동산 노이즈 제외)</div>
+          <div class="chart-box tall"><canvas id="an-nw-chart"></canvas></div>
+          <div class="chart-foot-ctrl">
+            <div class="legend" id="an-nw-legend"></div>
+            <label class="chk-inline" id="an-nw-mort-wrap">
+              <input type="checkbox" id="an-nw-mort-chk">
+              <span>주담대 원금 상환 누적도 함께 보기 (시세 고정 · 상환 노력 반영)</span>
+            </label>
+          </div>
+        </div>
+        <div class="card" id="an-inv-card">
+          <div class="head-row-fixed">
+            <span class="ttl">투자 자산 추이</span>
+            <div class="seg-inline">
+              <button type="button" class="seg-btn active" id="an-tr-mode-amt">금액</button>
+              <button type="button" class="seg-btn" id="an-tr-mode-pct">누적%</button>
+            </div>
+          </div>
+          <div class="head-sub-line" id="an-tr-sub">총투입 원금 대비 평가액</div>
+          <div class="chart-box"><canvas id="an-tr-chart"></canvas></div>
+          <div class="legend" id="an-tr-legend" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="subpane" id="an-cf" style="display:none;">
       <div class="stack">
         <div class="card">
           <div class="card-head">변동 지출 <small id="an-var-sub"></small></div>
           <div class="chart-box"><canvas id="an-var-chart"></canvas></div>
           <div class="legend" id="an-var-legend" style="margin-top:8px;"></div>
         </div>
-        <div class="card">
-          <div class="card-head">현금성 잔고 <small id="an-cash-sub"></small></div>
-          <div class="chart-box"><canvas id="an-cash-chart"></canvas></div>
-          <p class="note-line" id="an-cash-note"></p>
+        <div class="card" id="an-runway-card">
+          <div class="card-head">현금 버팀 <small id="an-cash-sub"></small></div>
+          <p class="note-line" id="an-cash-note" style="margin-top:0;"></p>
         </div>
         <div class="card cf-sheet" id="an-cf-table"></div>
-        <div class="card">
+        <div class="card" id="an-ev-card">
           <div class="card-head">이벤트 지출 <small id="an-ev-sub"></small></div>
           <div class="ev-rows" id="an-ev-list"></div>
-        </div>
-      </div>
-    </div>
-    <div class="subpane" id="an-nw" style="display:none;">
-      <div class="stack">
-        <div class="card">
-          <div class="card-head">순자산 추이
-            <span class="chips" style="font-weight:400;">
-              <button class="chip-btn active" id="an-nw-exre">부동산 제외</button>
-              <button class="chip-btn" id="an-nw-split">자산·부채</button>
-            </span>
-          </div>
-          <div class="chart-box tall"><canvas id="an-nw-chart"></canvas></div>
-          <div class="legend" id="an-nw-legend" style="margin-top:8px;"></div>
-        </div>
-      </div>
-    </div>
-    <div class="subpane" id="an-tr" style="display:none;">
-      <div class="stack">
-        <div class="card">
-          <div class="card-head">추적 자산 추이
-            <span class="chips" style="font-weight:400;">
-              <button class="chip-btn active" id="an-tr-mode-amt">금액</button>
-              <button class="chip-btn" id="an-tr-mode-pct">누적%</button>
-            </span>
-          </div>
-          <div class="chart-box tall"><canvas id="an-tr-chart"></canvas></div>
-          <div class="legend" id="an-tr-legend" style="margin-top:8px;"></div>
         </div>
       </div>
     </div>
@@ -1507,7 +1559,7 @@ html, body { overflow-x: hidden; }
         <p class="note-line">현금 버팀 = 현금성 자산 ÷ 월 고정지출(정기 마스터 기준). 목표선은 분석 차트에, 경고는 홈 할 일에 나타납니다.</p>
       </div>
       <div class="card">
-        <div class="card-head">데이터</div>
+        <div class="card-head">데이터 <small id="user-email"></small></div>
         <div class="section-actions" style="flex-wrap:wrap;">
           <button class="btn-s" id="btn-backup">백업 내려받기</button>
           <button class="btn-s" id="btn-restore">백업 복원</button>
@@ -1586,6 +1638,7 @@ html, body { overflow-x: hidden; }
     <div class="modal-foot">
       <button class="btn-danger grow" id="btn-spend-delete" style="display:none;">삭제</button>
       <button class="btn-s" data-close="ov-spend">취소</button>
+      <button class="btn-s" id="btn-spend-save-next">저장 후 계속</button>
       <button class="btn-p" id="btn-spend-save">저장</button>
     </div>
   </div>
@@ -1736,7 +1789,7 @@ import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, q
  *   - 변동 지출 = 수입 − 고정 − 저축·투자 이동 − 현금성 잔고 변화 (역산)
  *   - monthly / monthly_liab SSOT · 비정규화 박제 · 체인 재계산 유지
  * ══════════════════════════════════════════════════════ */
-const APP_VERSION = 'v2.0-2';
+const APP_VERSION = 'v2.1';
 
 const firebaseConfig = {
   apiKey:            "AIzaSyAeRy5MJOLLF3uK_xaN_UeIt5p1kA_KwEA",
@@ -1759,12 +1812,22 @@ try {
 
 /* ── 전역 상태 ─────────────────────────────────────── */
 let currentUid = null;
-let currentMonth = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; })();
+let currentMonth = (() => {
+  const q = new URLSearchParams(location.search).get('ym');
+  if (q && /^\d{4}-\d{2}$/.test(q)) return q;
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+})();
 let activeTab = 'home';
 let lastNonSettingsTab = 'home';
-const activeSub = { cashflow: 'sheet', closing: 'bs', analysis: 'cf' };
+const activeSub = { cashflow: 'sheet', closing: 'savings', analysis: 'nw' };
 let anPeriodN = 12;
-let anNwExRe = true, anNwSplit = false, anTrPct = false;
+let homeCompMode = 'fin';     // 'fin' | 'all'
+let anNwMode = 'fin';         // 'fin' | 'decomp' | 'stack'
+let anNwMortPay = false;      // 금융 성장 차트에 주담대 원금 상환 누적 포함 여부
+let anTrPct = false;
+let bsReOpen = false;
+let lastSpendDate = null;
 
 let accounts = [];            // 공유 마스터 (전체, 휴지통 포함)
 let sharedSettings = { categoriesEnum: { current: [], nonCurrent: [] }, fxRates: {} };
@@ -1813,18 +1876,34 @@ function fmtKo(n) {
 function fmtKoSigned(n) { const v = Math.round(Number(n) || 0); return v > 0 ? '+' + fmtKo(v) : fmtKo(v); }
 function fmtPct(r, d = 1) { const v = (Number(r) || 0) * 100; return `${v > 0 ? '+' : ''}${v.toFixed(d)}%`; }
 function fmtNative(n, cur) { const v = Number(n) || 0; return cur === 'JPY' || cur === 'KRW' ? Math.round(v).toLocaleString('ko-KR') : v.toLocaleString('ko-KR', { maximumFractionDigits: 4 }); }
-/* 입력 중 실시간 천단위 쉼표 (외화는 소수 4자리까지, KRW·JPY는 정수) */
-function fmtLive(el, cur = 'KRW') {
-  const raw = el.value; const neg = raw.trim().startsWith('-');
+function safeHex(c, fallback = '#5b8def') { return /^#[0-9a-f]{3,6}$/i.test(String(c || '').trim()) ? String(c).trim() : fallback; }
+function fmtRate(rate, cur) { const v = Number(rate) || 0; return cur === 'JPY' ? v.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString('ko-KR'); }
+/* 입력 중 실시간 천단위 쉼표 + 커서 유지 (외화는 소수 4자리까지, KRW·JPY는 정수, allowNeg=false면 음수 차단) */
+function fmtLive(el, cur = 'KRW', allowNeg = false) {
+  const raw = el.value;
+  const sel = el.selectionStart ?? raw.length;
+  const before = raw.slice(0, sel);
+  const digitsBefore = before.replace(/[^\d.]/g, '').length;
+  const neg = allowNeg && /^\s*[$₩₮¥]?\s*[-−–]/.test(raw);
   const t = raw.replace(/[^\d.]/g, ''); const parts = t.split('.');
   const intPart = parts[0].replace(/^0+(?=\d)/, '');
   const allowDec = !(cur === 'KRW' || cur === 'JPY');
   const dec = allowDec && parts.length > 1 ? '.' + parts.slice(1).join('').slice(0, 4) : '';
-  el.value = (neg ? '-' : '') + (intPart ? Number(intPart).toLocaleString('ko-KR') : (dec ? '0' : '')) + dec;
+  const formatted = (neg ? '-' : '') + (intPart ? Number(intPart).toLocaleString('ko-KR') : (dec ? '0' : '')) + dec;
+  el.value = formatted;
+  try {
+    let seen = 0, pos = neg ? 1 : 0;
+    for (let i = pos; i < formatted.length; i++) {
+      if (seen >= digitsBefore) break;
+      if (/[\d.]/.test(formatted[i])) seen++;
+      pos = i + 1;
+    }
+    el.setSelectionRange(pos, pos);
+  } catch (e) {}
 }
 const CUR_SIGN = { KRW: '₩', USD: '$', USDT: '₮', JPY: '¥' };
-function wrapIn(cur, inputHtml) { return `<span class="cl-wrap"><i>${CUR_SIGN[cur] || cur}</i>${inputHtml}</span>`; }
-function parseNum(s) { const t = String(s ?? '').replace(/[^\d.\-]/g, ''); if (t === '' || t === '-' || t === '.') return null; const v = Number(t); return Number.isFinite(v) ? v : null; }
+function wrapIn(cur, inputHtml) { return `<span class="cl-wrap"><i>${escapeHtml(CUR_SIGN[cur] || cur)}</i>${inputHtml}</span>`; }
+function parseNum(s) { const t = String(s ?? '').replace(/[−–]/g, '-').replace(/[^\d.\-]/g, ''); if (t === '' || t === '-' || t === '.') return null; const v = Number(t); return Number.isFinite(v) ? v : null; }
 function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function currentYm() { return todayIso().slice(0, 7); }
 function ymAdd(ym, k) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
@@ -1960,15 +2039,30 @@ function hasLaterMonDoc(accId, ym) { return monthlyAll.some(d => d.accountId ===
 function latestYmWithData(ym) { for (let i = allYms.length - 1; i >= 0; i--) if (allYms[i] <= ym && monByYm.has(allYms[i])) return allYms[i]; return null; }
 
 /* ── 계산 레이어 ───────────────────────────────────── */
+function isDocCash(d) {
+  if (!d) return false;
+  if (d.cashflowInclude === true) return true;
+  if (d.cashflowInclude === false) return false;
+  return isCashAcc(accById(d.accountId));
+}
 function cashBal(ym) {
   const m = monByYm.get(ym); if (!m) return null;
   let s = 0, n = 0;
-  for (const d of m.values()) { const a = accById(d.accountId); if (isCashAcc(a)) { s += Number(d.balanceKrw) || 0; n++; } }
+  for (const d of m.values()) { if (isDocCash(d)) { s += Number(d.balanceKrw) || 0; n++; } }
   return n ? s : null;
 }
 function savingMove(ym) {
   const m = monByYm.get(ym); if (!m) return 0;
   let s = 0; for (const d of m.values()) if (d.trackPerformance && !d.isStart) s += Number(d.depositKrw) || 0; return s;
+}
+/* 전월 대비 주담대 원금 상환액 (주담대 잔고 감소분) */
+function mortgageRepaid(ym) {
+  const curL = liabByYm.get(ym), prevL = liabByYm.get(prevYm(ym));
+  if (!curL || !prevL) return 0;
+  let curMg = 0, prevMg = 0;
+  for (const d of curL.values()) if (isMortgage(liabById(d.liabKey), d)) curMg += Number(d.balanceKrw) || 0;
+  for (const d of prevL.values()) if (isMortgage(liabById(d.liabKey), d)) prevMg += Number(d.balanceKrw) || 0;
+  return Math.max(0, prevMg - curMg);
 }
 function totals(ym, { exRe = false } = {}) {
   const m = monByYm.get(ym), l = liabByYm.get(ym);
@@ -2008,11 +2102,14 @@ function cashflowFor(ym) {
   const salary = cf ? cfSalary(cf) : null;
   const fixedSum = fixed.reduce((s, i) => s + (Number(i.amount) || 0), 0);
   const saving = savingMove(ym);
+  const excludeMort = cf ? (cf.excludeMortPrincipal !== false) : true;
+  const mortRepaid = excludeMort ? mortgageRepaid(ym) : 0;
+  const cashAdj = cf ? (Number(cf.cashAdj) || 0) : 0;
   const cashNow = cashBal(ym), cashPrev = cashBal(prevYm(ym));
   const delta = (cashNow != null && cashPrev != null) ? cashNow - cashPrev : null;
-  const variable = delta != null ? incomeSum - fixedSum - saving - delta : null;
+  const variable = delta != null ? incomeSum - fixedSum - saving - mortRepaid - cashAdj - delta : null;
   const ev = eventSpend(ym);
-  return { ym, closed: !!cf, cf, income, extra, salary, fixed, incomeSum, fixedSum, saving, cashNow, cashPrev, delta, variable, ev, rest: variable != null ? variable - ev : null };
+  return { ym, closed: !!cf, cf, income, extra, salary, fixed, incomeSum, fixedSum, saving, mortRepaid, cashAdj, excludeMort, cashNow, cashPrev, delta, variable, ev, rest: variable != null ? variable - ev : null };
 }
 function runwayFor(ym) {
   const fixed = fixedMonthly(); const cash = cashBal(ym);
@@ -2039,9 +2136,15 @@ function renderAll() {
     renderQueued = false;
     if (!currentUid) return;
     $('gm-label').textContent = ymLabel(currentMonth);
+    const $trdLink = $('link-trading');
+    if ($trdLink) $trdLink.href = `/tradingjournal/?ym=${encodeURIComponent(currentMonth)}`;
+    const cfCur = cfByYm.has(currentMonth);
+    const closeLbl = cfCur ? '마감 수정' : `${monthOf(currentMonth)}월 마감`;
+    if ($('btn-cf-close')) $('btn-cf-close').textContent = closeLbl;
+    if ($('btn-cl-close')) $('btn-cl-close').textContent = closeLbl;
     if (activeTab === 'home') renderHome();
     if (activeTab === 'cashflow') { renderCfSheet(); renderCfEvents(); }
-    if (activeTab === 'closing') { renderBs(); renderSavings(); }
+    if (activeTab === 'closing') { renderSavings(); renderBs(); }
     if (activeTab === 'analysis') renderAnalysis();
     if (activeTab === 'settings') renderSettings();
     $('cf-ev-cnt').style.display = 'none';
@@ -2119,6 +2222,11 @@ function buildTodos(ym) {
   const prev = prevYm(ym);
   const cfPrev = cfByYm.get(prev), cfCur = cfByYm.get(ym);
   const anyData = allYms.length > 0;
+  // 계좌가 아예 없으면 설정 온보딩을 최우선으로 안내
+  if (ready.acc && liveAccounts().length === 0) {
+    items.push({ dot: 'b', t: '계좌 먼저 등록하세요', s: '입출금·투자·연금 계좌를 등록하면 월 마감과 분석이 시작됩니다', btn: '계좌 추가', act: () => { go('settings'); openAccountModal(null); } });
+    return items;
+  }
   // 🔴 전월 미마감 (데이터가 있는 사용자만)
   if (!cfPrev && anyData && allYms.some(y => y < prev && cfByYm.has(y))) items.push({ dot: 'r', t: `${ymLabel(prev)} 마감이 안 됐어요`, s: '잔고 입력', btn: '마감', act: () => openCloseModal(prev) });
   // 🔴 현금 버팀
@@ -2128,7 +2236,7 @@ function buildTodos(ym) {
   if (!cfCur) {
     const dim = daysInMonth(ym); const dayNow = Number(today.slice(8, 10));
     const due = !isCur ? ym < currentYm() : dayNow >= dim - 5;
-    if (due || !anyData) items.push({ dot: 'y', t: `${ymLabel(ym)} 마감 하기`, s: anyData ? `잔고 ${liveAccounts().length + liveLiabs().length}개 입력` : '첫 마감 — 계좌 잔고를 넣어 시작하세요', btn: '시작', act: () => openCloseModal(ym) });
+    if (due || !anyData) items.push({ dot: 'y', t: `${ymLabel(ym)} 마감 하기`, s: anyData ? `계좌·부채 ${liveAccounts().length + liveLiabs().length}개` : '첫 마감 — 계좌 잔고를 넣어 시작하세요', btn: '시작', act: () => openCloseModal(ym) });
   }
   // 🟡 이벤트 예산 초과
   for (const e of tagsInMonth(ym)) { const b = Number(e.tag.budget) || 0; if (b && e.total > b) items.push({ dot: 'y', t: `이벤트 예산 초과 — ${e.tag.name} ${fmtSigned(e.total - b)}`, s: `누적 ${fmtNum(e.total)} / ${fmtNum(b)}`, btn: '이벤트', act: () => go('cashflow', 'events') }); }
@@ -2136,11 +2244,11 @@ function buildTodos(ym) {
   if (!cfCur) for (const r of recurring.filter(r => recKind(r) === 'event' && recApplies(r, ym))) items.push({ dot: 'b', t: `경조사 — ${r.name} ${fmtNum(recAmount(r))}`, s: `매년 ${r.month}월 · ${monthOf(ym)}월 고정에 자동 포함`, btn: '금액', act: () => openRecModal(r.id) });
   // 🔵 재평가 갱신 달
   for (const a of liveAccounts()) if (a.noRevalue && Number(a.revalueMonth) === monthOf(ym)) { const d = monDoc(ym, a.id) || latestMonDocBefore(a.id, ymAdd(ym, 1)); items.push({ dot: 'b', t: `${a.name} 갱신 달`, s: `현재 ${d ? fmtNum(d.balanceKrw) : '—'} · 재평가 안 함`, btn: '수정', act: () => openCloseModal(ym) }); }
-  // 🔵 환율 오래됨 (외화 추적 있고 마감 임박)
+  // 🔵 환율 오래됨 (외화 계좌 있고 마감 임박)
   const hasFx = liveAccounts().some(a => a.currency && a.currency !== 'KRW');
   if (hasFx && isCur && !cfCur && Date.now() - (sharedSettings.fxUpdatedAt || 0) > 7 * 86400000 && Number(today.slice(8, 10)) >= daysInMonth(ym) - 5) items.push({ dot: 'b', t: '환율이 7일 이상 갱신되지 않았어요', s: '마감 전에 한 번 갱신', btn: '환율', act: () => { go('settings'); autoUpdateFx(true); } });
   // 정보성
-  if (cfCur) { const c = cashflowFor(ym), p = cashflowFor(prev); if (c.variable != null && p.variable != null && p.variable > 0) { const r = c.variable / p.variable - 1; if (Math.abs(r) >= 0.3) { const rEx = (p.variable - p.ev) > 0 ? (c.variable - c.ev) / (p.variable - p.ev) - 1 : null; items.push({ dot: 'g', info: true, t: `변동 지출 전월比 ${r > 0 ? '+' : ''}${Math.round(r * 100)}%${rEx != null ? ` · 이벤트 빼면 ${rEx > 0 ? '+' : ''}${Math.round(rEx * 100)}%` : ''}` }); } } }
+  if (cfCur) { const c = cashflowFor(ym), p = cashflowFor(prev); if (c.variable != null && p.closed && p.variable != null && p.variable > 0) { const r = c.variable / p.variable - 1; if (Math.abs(r) >= 0.3) { const rEx = (p.variable - p.ev) > 0 ? (c.variable - c.ev) / (p.variable - p.ev) - 1 : null; items.push({ dot: 'g', info: true, t: `변동 지출 전월比 ${r > 0 ? '+' : ''}${Math.round(r * 100)}%${rEx != null ? ` · 이벤트 빼면 ${rEx > 0 ? '+' : ''}${Math.round(rEx * 100)}%` : ''}` }); } } }
   return items;
 }
 let homeTodoActs = [];
@@ -2148,30 +2256,61 @@ function renderHome() {
   const ym = currentMonth;
   const todos = buildTodos(ym); homeTodoActs = todos.map(t => t.act || null);
   const cfCur = cfByYm.get(ym);
-  $('home-todo-count').innerHTML = cfCur ? `<span class="pos">✓ ${monthOf(ym)}월 마감 완료</span>` : (todos.filter(t => !t.info).length || '');
-  $('home-todo-list').innerHTML = todos.length ? todos.map((t, i) =>
-    `<div class="todo-item"><span class="dot ${t.dot}"></span><span class="t ${t.info ? 'dim' : ''}">${escapeHtml(t.t)}${t.s ? `<small>${escapeHtml(t.s)}</small>` : ''}</span>${t.btn ? `<button class="btn-s${i === 0 && t.dot === 'r' ? '' : ''}" data-todo="${i}">${escapeHtml(t.btn)}</button>` : ''}</div>`
-  ).join('') : `<div class="todo-done">✓ 할 일 없음</div>`;
+  const $todoCard = $('home-todo-card');
+  if (todos.length) {
+    $todoCard.style.display = '';
+    $('home-todo-count').textContent = todos.filter(t => !t.info).length || '';
+    $('home-todo-list').innerHTML = todos.map((t, i) =>
+      `<div class="todo-item"><span class="dot ${t.dot}"></span><span class="t ${t.info ? 'dim' : ''}">${escapeHtml(t.t)}${t.s ? `<small>${escapeHtml(t.s)}</small>` : ''}</span>${t.btn ? `<button class="btn-s" data-todo="${i}">${escapeHtml(t.btn)}</button>` : ''}</div>`
+    ).join('');
+  } else {
+    $todoCard.style.display = 'none';
+  }
 
-  // KPI
   const ymData = latestYmWithData(ym);
   const T = ymData ? totals(ymData) : null, Tx = ymData ? totals(ymData, { exRe: true }) : null;
   const prevData = ymData ? latestYmWithData(prevYm(ymData)) : null;
+  const TxPrev = prevData ? totals(prevData, { exRe: true }) : null;
   const Tp = prevData ? totals(prevData) : null;
   const cf = cashflowFor(ym);
   const rw = ymData ? runwayFor(ymData) : null;
-  const fixedM = fixedMonthly(), incomeM = incomeMonthly();
-  const kpi = [];
-  // 홈 순자산: 큰 값 = 부동산·담보부채 제외, 작은 글씨 = 부동산 포함 (부동산 없으면 전체 순자산 하나만)
-  { const hasRe = !!(T && (T.re || T.mortgage)); const main = T ? (hasRe ? Tx.net : T.net) : 0; const prevMain = Tp ? (hasRe ? totals(prevData, { exRe: true }).net : Tp.net) : null;
-    kpi.push({ label: '순자산', value: T ? fmtKo(main) : '—', cls: T ? (main >= 0 ? 'pos' : 'neg') : '', sub: T ? [ymData !== ym ? ymLabel(ymData) + ' 기준' : (prevMain != null ? `전월 ${fmtKoSigned(main - prevMain)}` : ''), hasRe ? `부동산 포함 ${fmtKo(T.net)}` : ''].filter(Boolean).join(' · ') : '결산 데이터 없음' }); }
-  kpi.push({ label: '남은 현금', value: cf.closed && cf.delta != null ? fmtKoSigned(cf.delta) : '마감 후', cls: cf.closed && cf.delta != null ? (cf.delta >= 0 ? 'pos' : 'neg') : 'muted', sub: (() => { const p = cashflowFor(prevYm(ym)); return p.closed && p.delta != null ? `${monthOf(prevYm(ym))}월 ${fmtKoSigned(p.delta)}` : '현금성 잔고 변화'; })() });
-  kpi.push({ label: '현금 버팀', value: rw != null ? `${rw.toFixed(1)}개월` : '—', cls: rw == null ? 'muted' : rw < runwayWarn() ? 'neg' : rw < runwayTarget() ? 'warn-text' : 'pos', sub: rw != null ? `현금성 ${fmtKo(cashBal(ymData))} ÷ 고정 ${fmtKo(fixedM)} · 목표 ${runwayTarget()}` : fixedM ? '현금성 잔고 없음' : '정기 지출을 등록하세요' });
-  if (cf.closed && cf.variable != null) kpi.push({ label: '변동 지출', value: fmtKo(cf.variable), cls: '', sub: (() => { const p = cashflowFor(prevYm(ym)); const pr = p.variable ? Math.round((cf.variable / p.variable - 1) * 100) : null; return `${pr != null ? `전월 ${pr > 0 ? '+' : ''}${pr}% · ` : ''}이벤트 ${fmtKo(cf.ev)}`; })() });
-  else kpi.push({ label: '고정 지출', value: fixedM ? fmtKo(fixedM) : '—', cls: '', sub: incomeM ? `최근 수입의 ${Math.round(fixedM / incomeM * 100)}%` : '정기 마스터 기준' });
-  $('home-kpi').innerHTML = kpi.map(k => `<div class="kpi-card"><div class="label">${k.label}</div><div class="value ${k.cls}">${k.value}</div><div class="sub">${escapeHtml(k.sub)}</div></div>`).join('');
+  const fixedM = fixedMonthly();
+  const hasRe = !!(T && (T.re || T.mortgage));
+  const mainNet = T ? (hasRe ? Tx.net : T.net) : null;
+  const prevMain = prevData ? (hasRe ? TxPrev.net : Tp.net) : null;
+  const dMain = mainNet != null && prevMain != null ? mainNet - prevMain : null;
 
-  // 수입 흐름 바 (마감 후)
+  const leftVal = cf.closed ? (cf.delta != null ? fmtKoSigned(cf.delta) : '첫 달 (기준)') : '마감 후';
+  const leftCls = cf.closed && cf.delta != null ? (cf.delta >= 0 ? 'pos' : 'neg') : 'muted';
+  const rwCls = rw == null ? 'muted' : rw < runwayWarn() ? 'neg' : rw < runwayTarget() ? 'warn-text' : 'pos';
+  const pCf = cashflowFor(prevYm(ym));
+  const varPct = (cf.closed && cf.variable != null && pCf.closed && pCf.variable != null && pCf.variable > 0) ? Math.round((cf.variable / pCf.variable - 1) * 100) : null;
+  const thirdLbl = cf.closed && cf.variable != null ? '변동 지출' : '고정 지출';
+  const thirdVal = cf.closed && cf.variable != null ? fmtKo(cf.variable) : (fixedM ? fmtKo(fixedM) : '—');
+  const thirdSub = cf.closed && cf.variable != null ? (varPct != null ? `전월 ${varPct > 0 ? '+' : ''}${varPct}%` : (cf.ev ? `이벤트 ${fmtKo(cf.ev)}` : '')) : '';
+
+  $('home-hero').innerHTML = `
+    <div class="hero-top">
+      <div style="min-width:0;">
+        <div class="hero-lbl">${hasRe ? '금융 순자산' : '순자산'}${ymData && ymData !== ym ? ` · ${ymLabel(ymData)} 기준` : ''}</div>
+        <div class="hero-val ${mainNet != null ? (mainNet >= 0 ? '' : 'neg') : 'muted'}">${mainNet != null ? fmtKo(mainNet) : '—'}</div>
+        <div class="hero-meta">
+          ${dMain != null ? `<span class="${dMain >= 0 ? 'pos' : 'neg'}">전월 ${fmtKoSigned(dMain)}</span>` : '<span class="muted">결산 데이터 없음</span>'}
+          ${T && T.tracked ? `<span>·</span><span>투자 수익 <b class="${T.trackedRet >= 0 ? 'pos' : 'neg'}">${fmtKoSigned(T.trackedRet)}</b></span>` : ''}
+        </div>
+      </div>
+      ${cfCur ? `<span class="badge ok">✓ ${monthOf(ym)}월 마감</span>` : `<button class="btn-p" id="btn-home-close" style="height:30px;padding:0 12px;font-size:var(--fs-xs);">${monthOf(ym)}월 마감</button>`}
+    </div>
+    <div class="hero-sub-grid">
+      <div class="hero-sub-item"><div class="l">남은 현금</div><div class="v ${leftCls}">${leftVal}</div></div>
+      <div class="hero-sub-item"><div class="l">현금 버팀</div><div class="v ${rwCls}">${rw != null ? `${rw.toFixed(1)}개월` : '—'}</div></div>
+      <div class="hero-sub-item"><div class="l">${thirdLbl}${thirdSub ? ` · ${thirdSub}` : ''}</div><div class="v">${thirdVal}</div></div>
+    </div>
+  `;
+  const $hc = $('btn-home-close'); if ($hc) $hc.onclick = () => openCloseModal(ym);
+
+  renderHomeInvestCard(ymData, T, hasRe);
+
   const $fc = $('home-flow-card');
   if (cf.closed && cf.variable != null && cf.incomeSum > 0) {
     $fc.style.display = '';
@@ -2179,44 +2318,98 @@ function renderHome() {
     const parts = [['고정', cf.fixedSum, '--acat-cash'], ['변동', cf.variable, '--acat-emergency'], ['저축·투자', cf.saving, '--acat-longterm'], ['남은 현금', Math.max(left, 0), '--acat-pension']];
     const tot = parts.reduce((s, p) => s + Math.max(p[1], 0), 0) || 1;
     $('home-flow-head').textContent = `수입 ${fmtKo(cf.incomeSum)}이 어디로`;
+    const notes = [];
+    if (cf.mortRepaid > 0) notes.push(`주담대 원금 ${fmtKo(cf.mortRepaid)} 제외`);
+    if (cf.cashAdj) notes.push(`보정 ${fmtKoSigned(cf.cashAdj)}`);
+    $('home-flow-note').textContent = notes.join(' · ');
     $('home-flow-bar').innerHTML = parts.map(p => `<i style="width:${Math.max(p[1], 0) / tot * 100}%; background:var(${p[2]});"></i>`).join('');
     $('home-flow-legend').innerHTML = parts.map(p => `<span style="--dot:var(${p[2]})">${p[0]} ${fmtKo(p[1])}</span>`).join('') + (left < 0 ? `<span class="nodot neg">현금 ${fmtKo(left)} 감소</span>` : '');
   } else $fc.style.display = 'none';
 
-  renderHomeDonut(ymData);
-  // 추적 자산
-  if (T && T.tracked) {
-    // 유동(주식·코인 등) / 비유동(연금 등) 분리 — 한쪽만 있으면 그 줄만
-    const row = g => { const rate = g.dep > 0 ? (g.v - g.prn) / g.dep : 0; return [['평가액', fmtKo(g.v), ''], [`${monthOf(ymData)}월 수익`, fmtKoSigned(g.ret), g.ret >= 0 ? 'pos' : 'neg'], ['누적', fmtPct(rate), rate >= 0 ? 'pos' : 'neg']]
-      .map(k => `<div class="kpi-card" style="padding:8px 10px;"><div class="label">${k[0]}</div><div class="value ${k[2]}" style="font-size:var(--fs-lg);">${k[1]}</div></div>`).join(''); };
-    const head = t => `<div class="small muted" style="grid-column:1/-1;margin-top:4px;">${t}</div>`;
-    const groups = [['유동', T.trk.cur], ['비유동 · 연금 등', T.trk.non]].filter(([, g]) => g.v);
-    const totRate = T.trackedDep > 0 ? (T.tracked - T.trackedPrn) / T.trackedDep : 0;
-    $('home-tracked').innerHTML = groups.map(([t, g]) => (groups.length > 1 ? head(t) : '') + row(g)).join('')
-      + (groups.length > 1 ? `<div class="small dim" style="grid-column:1/-1;margin-top:2px;">합계 ${fmtKo(T.tracked)} · ${monthOf(ymData)}월 ${fmtKoSigned(T.trackedRet)} · 누적 ${fmtPct(totRate)}</div>` : '');
-  } else $('home-tracked').innerHTML = `<div class="dim small" style="grid-column:1/-1;">추적 자산 없음 — 계좌 설정에서 "수익률 추적"을 켜세요</div>`;
-  // 이벤트
   const evs = tagsInMonth(ym);
-  $('home-events-title').textContent = `${monthOf(ym)}월 이벤트`; $('home-events-cnt').textContent = evs.length || '';
-  $('home-events-list').innerHTML = evs.length ? evs.map(e => `<div class="todo-item" style="cursor:pointer;" data-goto="cashflow:events"><span class="dot" style="background:${escapeHtml(e.tag.color || '#5b8def')}"></span><span class="t">${escapeHtml(e.tag.name)}</span><b>${fmtNum(e.sum)}</b>${e.tag.budget ? `<small class="muted">/ ${fmtNum(e.tag.budget)}</small>` : ''}</div>`).join('') : `<div class="todo-done dim">이번 달 이벤트 지출 없음</div>`;
+  const $evCard = $('home-events-card');
+  if (evs.length) {
+    $evCard.style.display = '';
+    $('home-events-title').textContent = `${monthOf(ym)}월 이벤트`; $('home-events-cnt').textContent = evs.length;
+    $('home-events-list').innerHTML = evs.map(e => {
+      const b = Number(e.tag.budget) || 0;
+      const budgetTxt = b ? (e.total !== e.sum ? ` (누적 ${fmtKo(e.total)} / ${fmtKo(b)})` : ` / ${fmtNum(b)}`) : '';
+      return `<div class="todo-item" style="cursor:pointer;" data-goto="cashflow:events"><span class="dot" style="background:${safeHex(e.tag.color)}"></span><span class="t">${escapeHtml(e.tag.name)}</span><b>${fmtNum(e.sum)}</b>${budgetTxt ? `<small class="muted">${budgetTxt}</small>` : ''}</div>`;
+    }).join('');
+  } else {
+    $evCard.style.display = 'none';
+  }
+
+  const $reStrip = $('home-re-strip');
+  if (hasRe && T) {
+    $reStrip.style.display = '';
+    const reEq = T.re - T.mortgage;
+    $reStrip.innerHTML = `<span>부동산 포함 총 순자산 <small class="muted">(부동산 지분 ${fmtKo(reEq)})</small></span><b>${fmtKo(T.net)} ›</b>`;
+  } else {
+    $reStrip.style.display = 'none';
+  }
 }
-let homeDonutChart = null;
-function renderHomeDonut(ymData) {
+
+function renderHomeInvestCard(ymData, T, hasRe) {
+  const $c = $('home-invest-card');
   const m = ymData ? monByYm.get(ymData) : null;
   const byCat = new Map();
-  if (m) for (const d of m.values()) { const a = accById(d.accountId); if (isRealEstate(a, d)) continue; const v = Number(d.balanceKrw) || 0; if (v <= 0) continue; const key = d.trackPerformance ? (d.assetsCategory || a?.assetsCategory || '기타') : (isCashAcc(a) ? '현금' : (d.financeCategory || a?.financeCategory || '기타')); byCat.set(key, (byCat.get(key) || 0) + v); }
+  if (m) for (const d of m.values()) {
+    const a = accById(d.accountId);
+    if (isRealEstate(a, d)) continue;
+    const v = Number(d.balanceKrw) || 0; if (v <= 0) continue;
+    const key = d.trackPerformance ? (d.assetsCategory || a?.assetsCategory || '기타') : (isDocCash(d) ? '현금' : (d.financeCategory || a?.financeCategory || '기타'));
+    byCat.set(key, (byCat.get(key) || 0) + v);
+  }
   const entries = [...byCat.entries()].sort((a, b) => b[1] - a[1]);
-  const tot = entries.reduce((s, e) => s + e[1], 0);
-  $('home-donut-sub').textContent = tot ? `${fmtKo(tot)} · 부동산 제외` : '데이터 없음';
-  const palette = ['--acat-emergency', '--accent', '--rose', '--acat-trading', '--acat-longterm', '--acat-pension', '--acat-cash'];
-  const usedTok = new Set(entries.map(e => ACAT_COLOR[e[0]]).filter(Boolean)); const free = palette.filter(t => !usedTok.has(t));
-  const colors = entries.map(e => cssVar(ACAT_COLOR[e[0]] || (free.shift() || '--text3')));
-  $('home-donut-legend').innerHTML = entries.slice(0, 6).map((e, i) => `<span style="--dot:${colors[i]}">${escapeHtml(e[0])} ${Math.round(e[1] / tot * 100)}%</span>`).join('');
-  const ctx = $('home-donut'); if (!ctx || !window.Chart) return;
-  if (homeDonutChart) { homeDonutChart.destroy(); homeDonutChart = null; }
-  if (!entries.length) return;
-  homeDonutChart = new Chart(ctx, { type: 'doughnut', data: { labels: entries.map(e => e[0]), datasets: [{ data: entries.map(e => e[1]), backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }] },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtNum(c.raw)}` } } } } });
+  if (homeCompMode === 'all' && hasRe && T) {
+    const reEq = Math.max(0, T.re - T.mortgage);
+    if (reEq > 0) entries.push(['부동산 지분', reEq]);
+  }
+  const totBar = entries.reduce((s, e) => s + e[1], 0);
+  const palette = ['--acat-longterm', '--acat-pension', '--acat-cash', '--acat-trading', '--acat-emergency', '--accent', '--rose'];
+  const usedTok = new Set(entries.map(e => ACAT_COLOR[e[0]]).filter(Boolean));
+  const free = palette.filter(t => !usedTok.has(t));
+  const colors = entries.map(e => e[0] === '부동산 지분' ? cssVar('--accent') : cssVar(ACAT_COLOR[e[0]] || (free.shift() || '--text3')));
+
+  let invHtml = '';
+  if (T && T.tracked) {
+    const totRate = T.trackedDep > 0 ? (T.tracked - T.trackedPrn) / T.trackedDep : 0;
+    const gCur = T.trk.cur, gNon = T.trk.non;
+    const rCur = gCur.dep > 0 ? (gCur.v - gCur.prn) / gCur.dep : 0;
+    const rNon = gNon.dep > 0 ? (gNon.v - gNon.prn) / gNon.dep : 0;
+    invHtml = `
+      <div class="head-row-fixed">
+        <div style="min-width:0;">
+          <div class="hero-lbl">투자 · 연금 (추적 자산)</div>
+          <div style="font-size:var(--fs-3xl);font-weight:600;margin-top:2px;">${fmtKo(T.tracked)} <span class="${totRate >= 0 ? 'pos' : 'neg'}" style="font-size:var(--fs-sm);font-weight:600;margin-left:4px;">${fmtPct(totRate)}</span></div>
+        </div>
+        <button class="btn-s subtle" data-goto="closing:savings" style="height:28px;font-size:var(--fs-xs);">상세 ›</button>
+      </div>
+      ${(gCur.v && gNon.v) ? `
+      <div class="inv-split">
+        <div class="inv-split-col"><div class="l">유동 투자</div><div class="v">${fmtKo(gCur.v)}</div><div class="s ${gCur.ret >= 0 ? 'pos' : 'neg'}">${monthOf(ymData)}월 ${fmtKoSigned(gCur.ret)} · ${fmtPct(rCur)}</div></div>
+        <div class="inv-split-col"><div class="l">비유동 · 연금</div><div class="v">${fmtKo(gNon.v)}</div><div class="s ${gNon.ret >= 0 ? 'pos' : 'neg'}">${monthOf(ymData)}월 ${fmtKoSigned(gNon.ret)} · ${fmtPct(rNon)}</div></div>
+      </div>` : `<div class="small ${T.trackedRet >= 0 ? 'pos' : 'neg'}" style="margin-top:2px;">${monthOf(ymData)}월 수익 ${fmtKoSigned(T.trackedRet)} · 누적수익 ${fmtKoSigned(T.tracked - T.trackedPrn)}</div>`}
+    `;
+  } else {
+    invHtml = `<div class="head-row-fixed"><span class="ttl">자산 구성</span><button class="btn-s subtle" data-goto="closing:savings" style="height:26px;font-size:var(--fs-xs);">결산 ›</button></div><div class="dim small">계좌 설정에서 "수익률 추적"을 켜면 투자 수익률이 여기 표시됩니다</div>`;
+  }
+
+  const compHtml = totBar > 0 ? `
+    <div class="comp-sec">
+      <div class="head-row-fixed" style="margin-bottom:4px;">
+        <span class="small dim" style="white-space:nowrap;">자산 구성</span>
+        ${hasRe ? `<div class="seg-inline"><button type="button" class="seg-btn${homeCompMode === 'fin' ? ' active' : ''}" data-homemode="fin">금융만</button><button type="button" class="seg-btn${homeCompMode === 'all' ? ' active' : ''}" data-homemode="all">전체</button></div>` : ''}
+      </div>
+      <div class="comp-total">합계 <b style="color:var(--text);">${fmtKo(totBar)}</b>${homeCompMode === 'all' && hasRe ? ' · 부동산 순지분 포함' : ''}</div>
+      <div class="flow-bar">${entries.map((e, i) => `<i style="width:${(e[1] / totBar * 100).toFixed(1)}%;background:${colors[i]};" title="${escapeHtml(e[0])} ${fmtKo(e[1])}"></i>`).join('')}</div>
+      <div class="legend">${entries.slice(0, 6).map((e, i) => `<span style="--dot:${colors[i]}">${escapeHtml(e[0])} ${Math.round(e[1] / totBar * 100)}%</span>`).join('')}</div>
+    </div>
+  ` : '';
+
+  $c.innerHTML = invHtml + compHtml;
+  $c.querySelectorAll('[data-homemode]').forEach(b => b.addEventListener('click', () => { homeCompMode = b.dataset.homemode; renderHomeInvestCard(ymData, T, hasRe); }));
 }
 
 /* ══════════════════════════════════════════════════════
@@ -2224,8 +2417,6 @@ function renderHomeDonut(ymData) {
  * ══════════════════════════════════════════════════════ */
 function renderCfSheet() {
   const ym = currentMonth; const cf = cashflowFor(ym);
-  $('btn-cf-close').textContent = cf.closed ? '마감 수정' : `${monthOf(ym)}월 마감`;
-  $('btn-cl-close').textContent = cf.closed ? '마감 수정' : `${monthOf(ym)}월 마감`;
   const $b = $('cf-sheet-body');
   if (!cf.closed) {
     $b.innerHTML = `<div class="empty-state">${ymLabel(ym)} 마감을 하면 계산됩니다<div class="hint" style="margin:6px 0 12px;">잔고 입력 → 수입·고정 자동 → 변동 지출 역산</div><button class="btn-p" id="btn-cf-empty-close">${monthOf(ym)}월 마감 시작</button></div>`;
@@ -2239,13 +2430,17 @@ function renderCfSheet() {
   if (cf.extra) html += line('기타 수입', '상여 · 환급 · 부업 등', fmtNum(cf.extra));
   html += fixedListHtml(cf, ym);
   html += line('변동 지출 <span class="badge auto">역산</span>', '', cf.variable != null ? fmtOut(cf.variable) : '—', cf.variable != null && cf.variable < 0 ? 'pos' : 'neg', 'h');
-  for (const e of evs) html += line(`<span class="ev-color" style="background:${escapeHtml(e.tag.color || '#5b8def')}"></span>${escapeHtml(e.tag.name)}`, `그중 · ${monthOf(ym)}월분`, fmtNum(e.sum));
-  html += line('<span class="dim">나머지</span>', '카드·현금 · 고정 차액 포함', cf.rest != null ? fmtNum(cf.rest) : '—', 'dim');
+  for (const e of evs) html += line(`<span class="ev-color" style="background:${safeHex(e.tag.color)}"></span>${escapeHtml(e.tag.name)}`, `그중 · ${monthOf(ym)}월분`, fmtNum(e.sum));
+  html += line('<span class="dim">나머지</span>', cf.rest != null && cf.rest < 0 ? '카드 결제 시차로 다음 달 출금될 수 있음' : '카드·현금 · 고정 차액 포함', cf.rest != null ? fmtNum(cf.rest) : '—', 'dim');
   html += line('저축·투자로 이동 <span class="badge auto">결산</span>', '추적 자산 입출금 합 · 회수가 크면 +', fmtOut(cf.saving), cf.saving < 0 ? 'pos' : 'neg', 'h');
+  if (cf.mortRepaid > 0) html += line('주담대 원금 상환 <span class="badge">자산 이동</span>', '전월 대비 주담대 감소분 (변동지출에서 제외)', fmtOut(cf.mortRepaid), 'dim');
+  if (cf.cashAdj) html += line('자금이동 보정 <span class="badge">수동</span>', '비추적 예적금·부채상환 등', fmtOut(cf.cashAdj), 'dim');
   html += line(`남은 현금 <small class="muted">= 현금성 잔고 변화</small>`, '', cf.delta != null ? fmtSigned(cf.delta) : '—', cf.delta != null ? (cf.delta >= 0 ? 'pos' : 'neg') : '', 'tot');
   html += `</div>`;
-  if (cf.delta == null) html += `<p class="note-line">전월(${ymLabel(prevYm(ym))}) 현금성 잔고가 없어 변동 지출을 계산할 수 없습니다. 전월 마감을 먼저 해주세요.</p>`;
-  else if (cf.variable < 0) html += `<div class="cl-warn danger"><b>변동 지출이 음수입니다</b>수입 누락 또는 잔고 오입력 가능성. 마감 수정에서 확인하세요.</div>`;
+  if (cf.delta == null) {
+    const isFirstMonth = allYms.length > 0 && allYms[0] === ym;
+    html += `<p class="note-line">${isFirstMonth ? '첫 마감월입니다 — 이번 달 잔고를 기준으로 다음 달부터 변동 지출이 역산됩니다.' : `전월(${ymLabel(prevYm(ym))}) 현금성 잔고가 없어 변동 지출을 계산할 수 없습니다.`}</p>`;
+  } else if (cf.variable < 0) html += `<div class="cl-warn danger"><b>변동 지출이 음수입니다</b>예금 해지 등 큰 유입이나 잔고 오입력 가능성. 마감 수정의 자금이동 보정으로 정리할 수 있습니다.</div>`;
   $b.innerHTML = html;
 }
 
@@ -2254,12 +2449,12 @@ let fixedCollapsed = false;
 function fixedListHtml(cf, ym) {
   const prev = cfByYm.get(prevYm(ym)); const prevMap = new Map((prev?.fixed || []).map(i => [i.recId || i.name, Number(i.amount) || 0]));
   const items = cf.fixed.slice().sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
-  const tot = cf.fixedSum || 1; const inc = cf.incomeSum || 0;
+  const tot = cf.fixedSum || 0; const inc = cf.incomeSum || 0;
   const events = items.filter(i => i.kind === 'event').length;
-  let html = `<div class="cf-line h tap" data-fixed-toggle><span class="n">고정 지출 <span class="badge auto">정기 ${items.length}건${events ? ` · 경조사 ${events}` : ''}</span>${inc ? `<small>수입의 ${Math.round(tot / inc * 100)}%${prev ? ` · 전월 ${fmtSigned(tot - (prev.fixedSum != null ? Number(prev.fixedSum) : (prev.fixed || []).reduce((x, i) => x + (Number(i.amount) || 0), 0)))}` : ''}</small>` : ''}</span><span class="a neg">${fmtOut(tot)}</span><span class="chev">${fixedCollapsed ? '▸' : '▾'}</span></div>`;
+  const prevFixedTot = prev ? (prev.fixedSum != null ? Number(prev.fixedSum) : (prev.fixed || []).reduce((x, i) => x + (Number(i.amount) || 0), 0)) : null;
+  let html = `<div class="cf-line h tap" data-fixed-toggle><span class="n">고정 지출 <span class="badge auto">정기 ${items.length}건${events ? ` · 경조사 ${events}` : ''}</span>${inc ? `<small>수입의 ${Math.round(tot / inc * 100)}%${prevFixedTot != null ? ` · 전월 ${fmtSigned(tot - prevFixedTot)}` : ''}</small>` : ''}</span><span class="a neg">${fmtOut(tot)}</span><span class="chev">${fixedCollapsed ? '▸' : '▾'}</span></div>`;
   if (!items.length) return html + `<div class="cf-line"><span class="n dim">정기 지출 없음 — 설정 › 정기 지출에서 등록</span></div>`;
   if (fixedCollapsed) return html;
-  // 분류별 묶기 (소계 큰 순), 분류 안은 금액 순
   const groups = new Map();
   for (const i of items) { const c = itemCategory(i); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(i); }
   const gl = [...groups.entries()].map(([c, list]) => ({ c, list, sum: list.reduce((x, i) => x + (Number(i.amount) || 0), 0) })).sort((a, b) => (a.c === '경조사') - (b.c === '경조사') || b.sum - a.sum);
@@ -2269,21 +2464,12 @@ function fixedListHtml(cf, ym) {
     const base = i.recId ? recurring.find(r => r.id === i.recId) : null; const overridden = base && Number(base.amount) !== amt && i.kind !== 'event';
     return `<div class="fx-item"><span class="nm">${escapeHtml(i.name)}${i.kind === 'event' ? ` <span class="badge">${monthOf(ym)}월</span>` : ''}${isNew ? ' <span class="badge auto">신규</span>' : ''}${overridden ? ` <span class="badge">이번 달만</span>` : ''}${delta != null ? ` <span class="${delta > 0 ? 'neg' : 'pos'} small">${delta > 0 ? '▲' : '▼'} ${fmtNum(Math.abs(delta))}</span>` : ''}</span><span class="amt">${fmtNum(amt)}</span></div>`;
   };
-  html += `<div class="fx-list">` + gl.map(g => `<div class="fx-grp"><div class="fx-grp-h"><span>${escapeHtml(g.c)} <span class="muted">${g.list.length}</span></span><span>${fmtNum(g.sum)}</span></div>${g.list.map(itemHtml).join('')}</div>`).join('') + `</div><p class="note-line" style="margin:4px 4px 8px;">기준 금액 · 실제 결제액과의 차이는 변동에 포함 · 분류는 설정 › 정기 항목에서 · 헤더 탭하면 접기</p>`;
+  html += `<div class="fx-list">` + gl.map(g => `<div class="fx-grp"><div class="fx-grp-h"><span>${escapeHtml(g.c)} <span class="muted">${g.list.length}</span></span><span>${fmtNum(g.sum)}</span></div>${g.list.map(itemHtml).join('')}</div>`).join('') + `</div><p class="note-line" style="margin:4px 4px 8px;">기준 금액 · 실제 결제액과의 차이는 변동에 포함 · 헤더 탭하면 접기</p>`;
   return html;
 }
 function renderCfEvents() {
   const ym = currentMonth; const evs = tagsInMonth(ym);
   const $b = $('cf-events-body');
-  if (!evs.length) {
-    const recent = [...new Map(txs.filter(t => t.ym < ym).sort((a, b) => b.ym.localeCompare(a.ym)).map(t => [t.tagId, t])).values()].slice(0, 3)
-      .map(t => { const tg = tagById(t.tagId); const sum = txs.filter(x => x.tagId === t.tagId && x.ym === t.ym).reduce((s, x) => s + (Number(x.amount) || 0), 0); return tg ? `${escapeHtml(tg.name)} (${monthOf(t.ym)}월 · ${fmtNum(sum)})` : null; }).filter(Boolean);
-    $b.innerHTML = `<div class="empty-state">${monthOf(ym)}월엔 이벤트 지출이 없습니다${recent.length ? `<div class="hint">최근: ${recent.join(' · ')}</div>` : ''}<div style="margin-top:12px; display:flex; gap:6px; justify-content:center;"><button class="btn-s" id="btn-ev-empty-new">+ 이벤트</button>${tags.length ? `<button class="btn-p" id="btn-ev-empty-spend">+ 지출 기록</button>` : ''}</div></div>`;
-    $('btn-ev-empty-new').onclick = () => openTagModal(null);
-    const $s = $('btn-ev-empty-spend'); if ($s) $s.onclick = () => openSpendModal(null, null);
-    return;
-  }
-  // 이벤트 카드 = 그 이벤트의 전체 내역 (월별 접기, 보고 있는 달만 펼침). 이달 지출 없는 올해 이벤트는 아래 "올해 다른 이벤트"에 접어서.
   const year = ym.slice(0, 4);
   const evCard = (e, openYm) => {
     const b = Number(e.tag.budget) || 0; const pct = b ? Math.min(e.total / b * 100, 100) : 0;
@@ -2291,83 +2477,149 @@ function renderCfEvents() {
     const byYm = new Map(); for (const t of all) { if (!byYm.has(t.ym)) byYm.set(t.ym, []); byYm.get(t.ym).push(t); }
     const months = [...byYm.entries()].sort((a, b2) => b2[0].localeCompare(a[0]));
     const rows = t => `<div class="ev-row" data-spend-edit="${escapeHtml(t.id)}"><span class="d">${escapeHtml(String(t.date || '').slice(5).replace('-', '.'))}</span><span class="m">${escapeHtml(t.memo || '')}</span><span class="a">${fmtNum(t.amount)}</span></div>`;
-    const body = months.length <= 1 ? `<div class="ev-rows">${all.map(rows).join('')}</div>`
+    const body = !all.length ? `<div class="dim small" style="padding:8px 2px;">아직 지출 기록이 없습니다</div>`
+      : months.length <= 1 ? `<div class="ev-rows">${all.map(rows).join('')}</div>`
       : months.map(([my, list]) => `<details class="ev-month"${my === openYm ? ' open' : ''}><summary><span>${my.slice(0, 4) !== year ? my.slice(2, 4) + '.' : ''}${monthOf(my)}월<span class="cnt">${list.length}건</span></span><span>${fmtNum(list.reduce((x, t) => x + (Number(t.amount) || 0), 0))}</span></summary><div class="ev-rows">${list.map(rows).join('')}</div></details>`).join('');
     const range = months.length > 1 ? `${monthOf(months[months.length - 1][0])}월 ~ ${monthOf(months[0][0])}월` : (e.tag.startDate ? escapeHtml(e.tag.startDate.slice(5).replace('-', '.')) + ' ~' : '');
-    return `<div class="card ev-card" style="--ev-color:${escapeHtml(e.tag.color || '#5b8def')}">
-      <div class="card-head"><span style="cursor:pointer;" data-tag-edit="${escapeHtml(e.tag.id)}"><span class="ev-color" style="background:${escapeHtml(e.tag.color || '#5b8def')}"></span>${escapeHtml(e.tag.name)} ${b && e.total > b ? '<span class="badge danger">예산 초과</span>' : ''}</span><small>${range}</small></div>
+    const col = safeHex(e.tag.color);
+    return `<div class="card ev-card" style="--ev-color:${col}">
+      <div class="card-head"><span style="cursor:pointer;" data-tag-edit="${escapeHtml(e.tag.id)}"><span class="ev-color" style="background:${col}"></span>${escapeHtml(e.tag.name)} <span class="muted small">✎</span> ${b && e.total > b ? '<span class="badge danger">예산 초과</span>' : ''}</span><small>${range}</small></div>
       ${b ? `<div class="pbar"><i style="width:${pct}%"></i></div>` : ''}
       <div class="ev-sum"><b>${fmtNum(e.total)}${b ? ` <span class="dim" style="font-weight:400; font-size:var(--fs-xs);">/ ${fmtNum(b)}</span>` : ''}</b><span class="dim">${e.sum ? `${monthOf(ym)}월 ${fmtNum(e.sum)} · ` : ''}${all.length}건${months.length > 1 ? ` · ${months.length}개월` : ''}</span></div>
       ${body}
       <button class="btn-p btn-full" data-spend-new="${escapeHtml(e.tag.id)}">+ 지출 기록</button>
     </div>`;
   };
+
   const activeIds = new Set(evs.map(e => e.tag.id));
+  const plannedThisMonth = tags
+    .filter(tg => !activeIds.has(tg.id) && String(tg.startDate || '').slice(0, 7) === ym)
+    .map(tg => ({ tag: tg, list: [], sum: 0, total: txs.filter(x => x.tagId === tg.id).reduce((s, x) => s + (Number(x.amount) || 0), 0) }));
+  const shown = [...evs, ...plannedThisMonth];
+  shown.forEach(e => activeIds.add(e.tag.id));
+
   const othersMap = new Map();
   for (const t of txs) if (t.tagId && !activeIds.has(t.tagId) && String(t.ym).startsWith(year)) { if (!othersMap.has(t.tagId)) othersMap.set(t.tagId, []); othersMap.get(t.tagId).push(t); }
-  const others = [...othersMap.entries()].map(([id, list]) => { const total = txs.filter(x => x.tagId === id).reduce((x2, t) => x2 + (Number(t.amount) || 0), 0); const last = list.map(t => t.ym).sort().pop(); return { tag: tagById(id) || { id, name: '(삭제된 이벤트)', color: '#8b909e' }, sum: list.filter(t => t.ym === ym).reduce((x2, t) => x2 + (Number(t.amount) || 0), 0), total, last }; }).sort((a, b2) => b2.last.localeCompare(a.last));
-  const othersSum = others.reduce((x2, e) => x2 + e.total, 0);   // 월·연 무관 누적 합
-  $b.innerHTML = evs.map(e => evCard(e, ym)).join('')
-    + (others.length ? `<details class="ev-others"><summary><span>${year}년 다른 이벤트 <span class="muted">${others.length}개</span></span><span>${fmtNum(othersSum)}</span></summary><div class="stack">${others.map(e => evCard(e, e.last)).join('')}</div></details>` : '')
-    + `<p class="note-line">카드는 이벤트 전체 내역 · 월별로 접혀 있고 보고 있는 달만 펼쳐집니다. 이달 지출이 없는 올해 이벤트는 "다른 이벤트"에.</p>`;
+  for (const tg of tags) if (!activeIds.has(tg.id) && !othersMap.has(tg.id) && (!tg.startDate || String(tg.startDate).startsWith(year))) othersMap.set(tg.id, []);
+  const others = [...othersMap.entries()].map(([id, list]) => {
+    const tg = tagById(id) || { id, name: '(삭제된 이벤트)', color: '#8b909e' };
+    const total = txs.filter(x => x.tagId === id).reduce((x2, t) => x2 + (Number(t.amount) || 0), 0);
+    const last = list.length ? list.map(t => t.ym).sort().pop() : String(tg.startDate || `${year}-01`).slice(0, 7);
+    return { tag: tg, sum: 0, total, last };
+  }).sort((a, b2) => b2.last.localeCompare(a.last));
+  const othersSum = others.reduce((x2, e) => x2 + e.total, 0);
+
+  let topHtml = '';
+  if (!shown.length) {
+    const recentMap = new Map();
+    for (const t of txs.filter(t => t.ym < ym).sort((a, b) => a.ym.localeCompare(b.ym))) recentMap.set(t.tagId, t);
+    const recent = [...recentMap.values()].sort((a, b) => b.ym.localeCompare(a.ym)).slice(0, 3)
+      .map(t => { const tg = tagById(t.tagId); const sum = txs.filter(x => x.tagId === t.tagId).reduce((s, x) => s + (Number(x.amount) || 0), 0); return tg ? `${escapeHtml(tg.name)} (${monthOf(t.ym)}월 · 누적 ${fmtNum(sum)})` : null; }).filter(Boolean);
+    topHtml = `<div class="empty-state">${monthOf(ym)}월엔 이벤트 지출이 없습니다${recent.length ? `<div class="hint">최근: ${recent.join(' · ')}</div>` : ''}<div style="margin-top:12px; display:flex; gap:6px; justify-content:center;"><button class="btn-s" id="btn-ev-empty-new">+ 이벤트</button>${tags.length ? `<button class="btn-p" id="btn-ev-empty-spend">+ 지출 기록</button>` : ''}</div></div>`;
+  } else {
+    topHtml = shown.map(e => evCard(e, ym)).join('');
+  }
+  $b.innerHTML = topHtml
+    + (others.length ? `<details class="ev-others"${!shown.length ? ' open' : ''}><summary><span>${year}년 다른 이벤트 <span class="muted">${others.length}개</span></span><span>${fmtNum(othersSum)}</span></summary><div class="stack">${others.map(e => evCard(e, e.last)).join('')}</div></details>` : '')
+    + (shown.length ? `<p class="note-line">이벤트 제목 탭 → 이름·예산 수정 · 월별 내역은 접어서 관리합니다.</p>` : '');
+  const $en = $('btn-ev-empty-new'); if ($en) $en.onclick = () => openTagModal(null);
+  const $es = $('btn-ev-empty-spend'); if ($es) $es.onclick = () => openSpendModal(null, null);
 }
 
 /* ══════════════════════════════════════════════════════
- * 결산 탭 — 재무상태 · 자산결산
+ * 결산 탭 — 자산결산 (금융·투자 우선) · 재무상태 (금융 우선 + 부동산 하단 접기)
  * ══════════════════════════════════════════════════════ */
 function renderBs() {
   const ym = currentMonth; const $b = $('cl-bs-body');
   const m = monByYm.get(ym), l = liabByYm.get(ym);
   if (!m && !l) { $b.innerHTML = `<div class="empty-state">${ymLabel(ym)} 결산 데이터가 없습니다<div class="hint" style="margin:6px 0 12px;">마감에서 잔고를 입력하면 재무상태표가 만들어집니다</div><button class="btn-p" id="btn-bs-empty-close">${monthOf(ym)}월 마감 시작</button></div>`; $('btn-bs-empty-close').onclick = () => openCloseModal(ym); return; }
   const T = totals(ym), Tx = totals(ym, { exRe: true });
-  const prevData = latestYmWithData(prevYm(ym)); const Tp = prevData ? totals(prevData) : null;
-  // 재무상태 KPI = 구조 지표 (홈의 순자산·현금 버팀과 역할 분리): 변화 · 부채비율 · 유동성
+  const prevData = latestYmWithData(prevYm(ym));
+  const Tp = prevData ? totals(prevData) : null, Txp = prevData ? totals(prevData, { exRe: true }) : null;
   const hasRe = !!(T.re || T.mortgage);
-  const liabCur = l ? [...l.values()].reduce((s, d) => s + ((d.type || liabById(d.liabKey)?.type || 'current') === 'current' ? (Number(d.balanceKrw) || 0) : 0), 0) : 0;
-  const liabNon = T.liab - liabCur;
-  const liqNet = T.cur - liabCur;                       // 유동 순자산 = 유동 자산 − 유동 부채
-  const ratio = T.assets ? T.liab / T.assets * 100 : null;
-  const ratioP = Tp && Tp.assets ? Tp.liab / Tp.assets * 100 : null;
-  const ratioX = hasRe && Tx.assets ? Tx.liab / Tx.assets * 100 : null;
-  const dNet = Tp ? T.net - Tp.net : null;
+  const dFinNet = Txp ? Tx.net - Txp.net : null;
+  const dRe = Tp ? T.re - Tp.re : 0;
+  const dMort = mortgageRepaid(ym);
+  const finRatio = Tx.assets ? Tx.liab / Tx.assets * 100 : null;
+  const ltv = T.re > 0 ? T.mortgage / T.re * 100 : null;
+
   const kpi = [
-    { l: '순자산 변화', v: dNet != null ? fmtKoSigned(dNet) : '—', c: dNet == null ? 'muted' : dNet >= 0 ? 'pos' : 'neg',
-      s: Tp ? `자산 ${fmtKoSigned(T.assets - Tp.assets)} · 부채 ${fmtKoSigned(-(T.liab - Tp.liab))}${prevData !== prevYm(ym) ? ` (${ymShort(prevData)} 대비)` : ''}` : '이전 결산 없음' },
-    { l: '부채비율', v: ratio != null ? `${Math.round(ratio)}%` : '—', c: ratio == null ? 'muted' : ratio >= 60 ? 'neg' : ratio >= 40 ? 'warn-text' : 'pos',
-      s: [ratioP != null ? `전월 ${Math.round(ratioP)}%` : '', ratioX != null ? `담보 제외 ${Math.round(ratioX)}%` : ''].filter(Boolean).join(' · ') || '부채 ÷ 자산' },
-    { l: '유동 순자산', v: fmtKo(liqNet), c: liqNet >= 0 ? 'pos' : 'neg', s: `유동 ${fmtKo(T.cur)}${liabCur ? ` − 유동부채 ${fmtKo(liabCur)}` : ''} · 비유동 ${fmtKo(T.non)}${liabNon ? ` / ${fmtKo(liabNon)}` : ''}` },
+    { l: '금융 순자산 변화', v: dFinNet != null ? fmtKoSigned(dFinNet) : '—', c: dFinNet == null ? 'muted' : dFinNet >= 0 ? 'pos' : 'neg',
+      s: Txp ? `금융 ${fmtKoSigned(Tx.assets - Txp.assets)}${dMort > 0 ? ` · 주담대 원금 +${fmtKo(dMort)}` : ''}` : '이전 결산 없음' },
+    { l: '금융 부채비율', v: finRatio != null ? `${Math.round(finRatio)}%` : '—', c: finRatio == null ? 'muted' : finRatio >= 40 ? 'neg' : finRatio >= 20 ? 'warn-text' : 'pos',
+      s: hasRe && ltv != null ? `부동산 LTV ${ltv.toFixed(1)}%` : '비담보 부채 ÷ 금융자산' },
+    { l: '유동 금융자산', v: fmtKo(T.cur), c: 'pos', s: `현금성 ${fmtKo(cashBal(ym) || 0)} · 비유동 금융 ${fmtKo(Math.max(0, Tx.assets - T.cur))}` },
   ];
   let html = `<div class="kpi-grid k3">${kpi.map(k => `<div class="kpi-card"><div class="label">${k.l}</div><div class="value ${k.c}">${k.v}</div><div class="sub">${escapeHtml(k.s)}</div></div>`).join('')}</div>`;
+
   const rows = m ? [...m.values()] : [];
   const order = a => { const acc = accById(a.accountId); return acc ? (acc.sortOrder || 0) : 9999; };
-  const grp = (type) => rows.filter(d => (d.financeType || accById(d.accountId)?.financeType || 'current') === type).sort((a, b) => order(a) - order(b));
-  const rowHtml = d => { const a = accById(d.accountId); const meta = accMeta(d.accountId, d); const fx = d.currency && d.currency !== 'KRW' ? `<span class="meta">${escapeHtml(d.currency)} ${fmtNative(d.balance, d.currency)}${d.fxRate ? ` @${fmtNum(d.fxRate)}` : ''}</span>` : ''; return `<span class="r">${escapeHtml(d.accountName || a?.name || d.accountId)} ${d.trackPerformance ? '<span class="badge trk">추적</span>' : ''}${a?.noRevalue ? '<span class="meta"> 재평가 안 함</span>' : ''}${meta ? `<span class="meta"> (${meta})</span>` : ''} ${fx}</span><span class="v">${fmtNum(d.balanceKrw)}</span>`; };
-  const cur = grp('current'), non = grp('nonCurrent');
-  html += `<div class="card"><div class="bs-grid">`;
-  html += `<span class="h">자산 · 유동</span>${cur.map(rowHtml).join('') || '<span class="r dim">—</span><span class="v"></span>'}`;
-  html += `<span class="h">자산 · 비유동</span>${non.map(rowHtml).join('') || '<span class="r dim">—</span><span class="v"></span>'}`;
-  html += `<span class="r sum">자산 합계</span><span class="v sum pos">${fmtNum(T.assets)}</span>`;
+  const finRows = rows.filter(d => !isRealEstate(accById(d.accountId), d));
+  const reRows = rows.filter(d => isRealEstate(accById(d.accountId), d));
+  const grp = (arr, type) => arr.filter(d => (d.financeType || accById(d.accountId)?.financeType || 'current') === type).sort((a, b) => order(a) - order(b));
+  const rowHtml = d => { const a = accById(d.accountId); const meta = accMeta(d.accountId, d); const fx = d.currency && d.currency !== 'KRW' ? `<span class="meta">${escapeHtml(d.currency)} ${fmtNative(d.balance, d.currency)}${d.fxRate ? ` @${fmtRate(d.fxRate, d.currency)}` : ''}</span>` : ''; return `<span class="r">${escapeHtml(d.accountName || a?.name || d.accountId)} ${d.trackPerformance ? '<span class="badge trk">추적</span>' : ''}${meta ? `<span class="meta"> (${meta})</span>` : ''} ${fx}</span><span class="v">${fmtNum(d.balanceKrw)}</span>`; };
+
+  const curFin = grp(finRows, 'current'), nonFin = grp(finRows, 'nonCurrent');
   const lrows = l ? [...l.values()] : [];
-  html += `<span class="h">부채</span>${lrows.length ? lrows.map(d => { const lb = liabById(d.liabKey); const meta = !lb ? '삭제됨' : lb.deletedAt ? '휴지통' : ''; return `<span class="r">${escapeHtml(d.name || lb?.name || d.liabKey)}${meta ? `<span class="meta"> (${meta})</span>` : ''}</span><span class="v">${fmtNum(d.balanceKrw)}</span>`; }).join('') : '<span class="r dim">부채 없음</span><span class="v"></span>'}`;
-  html += `<span class="r sum">부채 합계</span><span class="v sum neg">${T.liab ? '−' + fmtNum(T.liab) : fmtNum(0)}</span>`;   // 합계만 − 표기 (개별 부채 행은 그대로)
-  html += `<span class="r sum">순자산</span><span class="v sum ${T.net >= 0 ? 'pos' : 'neg'}">${fmtNum(T.net)}</span>`;
-  if (hasRe) html += `<span class="r meta">부동산 · 담보 부채 제외</span><span class="v meta">${fmtNum(Tx.net)}</span>`;
+  const finLiabs = lrows.filter(d => !isMortgage(liabById(d.liabKey), d));
+  const mgLiabs = lrows.filter(d => isMortgage(liabById(d.liabKey), d));
+
+  html += `<div class="card"><div class="card-head">금융 재무상태 <small>${ymLabel(ym)}</small></div><div class="bs-grid">`;
+  html += `<span class="h">유동 금융</span>${curFin.map(rowHtml).join('') || '<span class="r dim">—</span><span class="v"></span>'}`;
+  if (nonFin.length) html += `<span class="h">비유동 금융 (연금 · 보증금 등)</span>${nonFin.map(rowHtml).join('')}`;
+  html += `<span class="r sum">금융 자산 합계</span><span class="v sum pos">${fmtNum(Tx.assets)}</span>`;
+  if (finLiabs.length) {
+    html += `<span class="h">금융 부채</span>${finLiabs.map(d => { const lb = liabById(d.liabKey); const meta = !lb ? '삭제됨' : lb.deletedAt ? '휴지통' : ''; return `<span class="r">${escapeHtml(d.name || lb?.name || d.liabKey)}${meta ? `<span class="meta"> (${meta})</span>` : ''}</span><span class="v">${fmtNum(d.balanceKrw)}</span>`; }).join('')}`;
+    html += `<span class="r sum">금융 부채 합계</span><span class="v sum neg">−${fmtNum(Tx.liab)}</span>`;
+  }
+  html += `<span class="r sum">금융 순자산</span><span class="v sum ${Tx.net >= 0 ? 'pos' : 'neg'}">${fmtNum(Tx.net)}</span>`;
   html += `</div></div>`;
-  html += `<p class="note-line">현금 기준 — 카드 미지급금은 잡지 않습니다. 현금 버팀 = 현금성 자산 ÷ 월 고정지출.</p>`;
+
+  if (hasRe) {
+    const reEq = T.re - T.mortgage;
+    let lastReChgYm = ym;
+    for (let i = allYms.indexOf(ym); i > 0; i--) {
+      const yCur = allYms[i], yPrv = allYms[i - 1];
+      if (totals(yCur).re !== totals(yPrv).re) { lastReChgYm = yCur; break; }
+      lastReChgYm = yPrv;
+    }
+    html += `<details class="re-collapse"${bsReOpen ? ' open' : ''} id="bs-re-details"><summary>
+      <div style="min-width:0;"><div class="small dim">부동산 · 담보 (고정 자산)</div><div style="font-size:var(--fs-lg);font-weight:600;margin-top:2px;">순지분 ${fmtKo(reEq)}${ltv != null ? ` <span class="small muted" style="font-weight:400;margin-left:4px;">LTV ${ltv.toFixed(1)}%</span>` : ''}</div></div>
+      <span class="small dim" style="white-space:nowrap;">총 순자산 ${fmtKo(T.net)} ▾</span>
+    </summary><div class="re-collapse-body">
+      <div class="re-grid">
+        <div class="cell"><div class="l">부동산 평가액</div><div class="v">${fmtKo(T.re)}</div></div>
+        <div class="cell"><div class="l">담보 부채</div><div class="v neg">${T.mortgage ? '−' + fmtKo(T.mortgage) : '0'}</div></div>
+        <div class="cell"><div class="l">${monthOf(ym)}월 원금 상환</div><div class="v ${dMort > 0 ? 'pos' : 'dim'}">${dMort > 0 ? '+' + fmtKo(dMort) : '—'}</div></div>
+        <div class="cell"><div class="l">평가 기준</div><div class="v">${ymShort(lastReChgYm)} 이후</div></div>
+      </div>
+      <div class="bs-grid" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+        ${reRows.map(rowHtml).join('')}
+        ${mgLiabs.map(d => `<span class="r">${escapeHtml(d.name || liabById(d.liabKey)?.name || d.liabKey)} <span class="badge">담보</span></span><span class="v neg">−${fmtNum(d.balanceKrw)}</span>`).join('')}
+        <span class="r sum">총 순자산 (금융 + 부동산 지분)</span><span class="v sum ${T.net >= 0 ? 'pos' : 'neg'}">${fmtNum(T.net)}</span>
+        ${dRe ? `<span class="r meta">이번 달 부동산 재평가 반영분</span><span class="v meta">${fmtKoSigned(dRe)}</span>` : ''}
+      </div>
+    </div></details>`;
+  }
+  html += `<p class="note-line">현금 기준 — 카드 미지급금은 잡지 않습니다.</p>`;
   $b.innerHTML = html;
+  const $det = $('bs-re-details'); if ($det) $det.addEventListener('toggle', () => { bsReOpen = $det.open; });
 }
 
 function renderSavings() {
   const ym = currentMonth; const $b = $('cl-sv-body');
-  const trackedAccs = liveAccounts().filter(a => a.trackPerformance);
-  if (!trackedAccs.length) { $b.innerHTML = `<div class="empty-state">추적 자산이 없습니다<div class="hint">설정 › 계좌에서 "수익률 추적"을 켜면 잔고·입출금으로 월수익과 누적수익률을 계산합니다</div></div>`; return; }
+  const trackedLive = liveAccounts().filter(a => a.trackPerformance);
   const m = monByYm.get(ym) || new Map();
-  const docs = trackedAccs.map(a => ({ a, d: m.get(a.id) || null })).filter(x => x.d && x.d.trackPerformance);
+  const docs = [...m.values()]
+    .filter(d => d.trackPerformance)
+    .map(d => ({ a: accById(d.accountId) || { id: d.accountId, name: d.accountName || d.accountId, assetsCategory: d.assetsCategory, sortOrder: 9999 }, d }))
+    .sort((x, y) => (x.a.sortOrder || 0) - (y.a.sortOrder || 0));
+  if (!trackedLive.length && !docs.length) { $b.innerHTML = `<div class="empty-state">추적 자산이 없습니다<div class="hint">설정 › 계좌에서 "수익률 추적"을 켜면 잔고·입출금으로 월수익과 누적수익률을 계산합니다</div></div>`; return; }
   if (!docs.length) { $b.innerHTML = `<div class="empty-state">${ymLabel(ym)} 추적 자산 결산이 없습니다<div class="hint" style="margin:6px 0 12px;">마감에서 잔고와 입출금을 입력하세요</div><button class="btn-p" id="btn-sv-empty-close">${monthOf(ym)}월 마감 시작</button></div>`; $('btn-sv-empty-close').onclick = () => openCloseModal(ym); return; }
   const depOf = d => d.deposited != null ? Number(d.deposited) : Math.max(Number(d.principal) || 0, 0), wdOf = d => Number(d.withdrawn) || 0;
   const tot = docs.reduce((s, x) => s + (Number(x.d.balanceKrw) || 0), 0), prn = docs.reduce((s, x) => s + (Number(x.d.principal) || 0), 0), dep = docs.reduce((s, x) => s + depOf(x.d), 0), wd = docs.reduce((s, x) => s + wdOf(x.d), 0), ret = docs.reduce((s, x) => s + (Number(x.d.monthlyReturn) || 0), 0);
-  const rate = dep > 0 ? (tot - prn) / dep : 0;   // 누적수익 ÷ 총투입
-  let html = `<div class="kpi-grid k3">${[['평가액', fmtKo(tot), '', `${docs.length}/${trackedAccs.length} 입력 · 투입 ${fmtKo(dep)}${wd ? ` · 회수 ${fmtKo(wd)}` : ''}`], [`${monthOf(ym)}월 수익`, fmtKoSigned(ret), ret >= 0 ? 'pos' : 'neg', ''], ['누적', fmtPct(rate, 2), rate >= 0 ? 'pos' : 'neg', `누적수익 ${fmtKoSigned(tot - prn)}`]].map(k => `<div class="kpi-card"><div class="label">${k[0]}</div><div class="value ${k[2]}">${k[1]}</div><div class="sub">${k[3]}</div></div>`).join('')}</div>`;
+  const rate = dep > 0 ? (tot - prn) / dep : 0;
+  let html = `<div class="kpi-grid k3">${[['평가액', fmtKo(tot), '', `${docs.length}개 · 투입 ${fmtKo(dep)}${wd ? ` · 회수 ${fmtKo(wd)}` : ''}`], [`${monthOf(ym)}월 수익`, fmtKoSigned(ret), ret >= 0 ? 'pos' : 'neg', ''], ['누적', fmtPct(rate, 2), rate >= 0 ? 'pos' : 'neg', `누적수익 ${fmtKoSigned(tot - prn)}`]].map(k => `<div class="kpi-card"><div class="label">${k[0]}</div><div class="value ${k[2]}">${k[1]}</div><div class="sub">${k[3]}</div></div>`).join('')}</div>`;
   const cats = [...new Set(docs.map(x => x.d.assetsCategory || x.a.assetsCategory || '기타'))];
   for (const cat of cats) {
     const list = docs.filter(x => (x.d.assetsCategory || x.a.assetsCategory || '기타') === cat);
@@ -2376,18 +2628,20 @@ function renderSavings() {
       <div class="sv-table"><span class="th">계좌</span><span class="th r">잔고</span><span class="th r c-dep">입출금</span><span class="th r">월수익</span><span class="th r">누적%</span>`;
     for (const { a, d } of list) {
       const cr = Number(d.cumReturnRate) || 0; const mr = Number(d.monthlyReturn) || 0;
-      html += `<span class="td name">${escapeHtml(a.name)}${d.isStart ? '<small>시작</small>' : ''}${d.currency !== 'KRW' ? `<small>${escapeHtml(d.currency)} ${fmtNative(d.balance, d.currency)}</small>` : ''}</span><span class="td r">${fmtNum(d.balanceKrw)}</span><span class="td r c-dep ${!d.isStart && d.depositKrw ? '' : 'muted'}">${d.isStart ? '—' : fmtSigned(d.depositKrw)}<small class="muted" style="display:block;font-size:var(--fs-xs);">투입 ${fmtKo(depOf(d))}${wdOf(d) ? ` · 회수 ${fmtKo(wdOf(d))}` : ''}</small></span><span class="td r ${mr >= 0 ? 'pos' : 'neg'}">${d.isStart ? '—' : fmtSigned(mr)}</span><span class="td r ${cr >= 0 ? 'pos' : 'neg'}">${fmtPct(cr)}</span>`;
+      const meta = accMeta(d.accountId, d);
+      const depSub = `투입 ${fmtKo(depOf(d))}${wdOf(d) ? ` · 회수 ${fmtKo(wdOf(d))}` : ''}`;
+      html += `<span class="td name">${escapeHtml(a.name)}${d.isStart ? '<small>시작</small>' : ''}${meta ? `<small>(${meta})</small>` : ''}${d.currency !== 'KRW' ? `<small>${escapeHtml(d.currency)} ${fmtNative(d.balance, d.currency)}</small>` : ''}<span class="sv-mob-sub">${d.isStart ? depSub : `입출금 ${fmtSigned(d.depositKrw)} · ${depSub}`}</span></span><span class="td r">${fmtNum(d.balanceKrw)}</span><span class="td r c-dep ${!d.isStart && d.depositKrw ? '' : 'muted'}">${d.isStart ? '—' : fmtSigned(d.depositKrw)}<small class="muted" style="display:block;font-size:var(--fs-xs);">${depSub}</small></span><span class="td r ${mr >= 0 ? 'pos' : 'neg'}">${d.isStart ? '—' : fmtSigned(mr)}</span><span class="td r ${cr >= 0 ? 'pos' : 'neg'}">${fmtPct(cr)}</span>`;
     }
     html += `</div></div>`;
   }
-  const missing = trackedAccs.filter(a => !m.get(a.id));
+  const missing = trackedLive.filter(a => !m.get(a.id));
   if (missing.length) html += `<p class="note-line">미입력: ${missing.map(a => escapeHtml(a.name)).join(' · ')}</p>`;
-  html += `<p class="note-line">시작월은 첫 입력이 자동 — 마감에서 원금(그때까지 넣은 돈)을 따로 넣을 수 있고, 비우면 잔고와 같음. 입금(+)은 투입에, 출금(−)은 회수에 누적 · 누적수익 = 잔고 + 회수 − 투입, 누적% = 누적수익 ÷ 투입(회수해도 분모는 안 줄어듦). 수정하면 이후 월이 자동 재계산됩니다.</p>`;
+  html += `<p class="note-line">누적% = 누적수익 ÷ 총투입(원금을 회수해도 분모가 줄지 않습니다).</p>`;
   $b.innerHTML = html;
 }
 
 /* ══════════════════════════════════════════════════════
- * 분석
+ * 분석 (2서브탭: 순자산 + 투자 추이 / 현금흐름)
  * ══════════════════════════════════════════════════════ */
 const charts = {};
 function mkChart(id, cfg) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } const el = $(id); if (!el || !window.Chart) return null; charts[id] = new Chart(el, cfg); return charts[id]; }
@@ -2405,18 +2659,19 @@ function periodYms() {
   return out.length ? out : [end];
 }
 function renderAnalysis() {
-  const sub = activeSub.analysis;
-  if (sub === 'cf') renderAnCf(); else if (sub === 'nw') renderAnNw(); else renderAnTr();
+  if (activeSub.analysis === 'cf') renderAnCf();
+  else { renderAnNw(); renderAnTr(); }
 }
 function renderAnCf() {
   const yms = periodYms(); const rows = yms.map(cashflowFor);
   const closed = rows.filter(r => r.closed && r.variable != null);
+  const posClosed = closed.filter(r => r.variable >= 0);
+  const avgBase = posClosed.length ? posClosed : closed;
   const labels = yms.map(ymShort);
   const cVar = cssVar('--acat-emergency'), cEv = cssVar('--accent'), cAvg = cssVar('--text');
-  const avg = closed.length ? closed.reduce((s, r) => s + r.variable, 0) / closed.length : 0;
-  const avgEx = closed.length ? closed.reduce((s, r) => s + r.rest, 0) / closed.length : 0;
+  const avg = avgBase.length ? avgBase.reduce((s, r) => s + r.variable, 0) / avgBase.length : 0;
+  const avgEx = avgBase.length ? avgBase.reduce((s, r) => s + Math.max(r.rest ?? 0, 0), 0) / avgBase.length : 0;
   $('an-var-sub').textContent = closed.length ? `월평균 ${fmtKo(avg)} · 이벤트 제외 ${fmtKo(avgEx)}` : '마감 데이터 없음';
-  // 고정 변경 마커 (fixedSum 전월比 변화)
   const markers = rows.map((r, i) => (i > 0 && r.closed && rows[i - 1].closed && r.fixedSum !== rows[i - 1].fixedSum) ? r.fixedSum - rows[i - 1].fixedSum : null);
   mkChart('an-var-chart', { type: 'bar', data: { labels, datasets: [
     { type: 'bar', label: '나머지', data: rows.map(r => r.closed && r.rest != null ? Math.max(r.rest, 0) : null), backgroundColor: rows.map(r => r.closed && r.variable > avg && closed.length > 1 ? cVar : hexA(cVar, .55)), stack: 'v', borderRadius: 3 },
@@ -2424,64 +2679,115 @@ function renderAnCf() {
     { type: 'line', label: '평균', data: rows.map(() => closed.length ? avg : null), borderColor: hexA(cAvg, .55), borderDash: [3, 3], borderWidth: 1, pointRadius: 0 },
   ] }, options: { ...chartBase(), plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmtNum(c.raw)}`, afterBody: it => { const i = it[0]?.dataIndex; return markers[i] != null ? [`▲ 고정 지출 변경 ${fmtSigned(markers[i])}`] : []; } } } }, scales: { ...chartBase().scales, x: { ...chartBase().scales.x, stacked: true }, y: { ...chartBase().scales.y, stacked: true, beginAtZero: true } }, onClick: (e, els) => { if (els.length) { currentMonth = yms[els[0].index]; go('cashflow', 'sheet'); } } } });
   const mk = markers.map((v, i) => v != null ? `<span class="nodot warn-text">▲ ${ymShort(yms[i])} 고정 ${fmtSigned(v)}</span>` : '').join('');
-  $('an-var-legend').innerHTML = `<span style="--dot:${cVar}">나머지</span><span style="--dot:${cEv}">이벤트</span><span class="nodot muted">진한 색 = 평균 초과 · 막대 탭 → 그 달</span>${mk}`;
-  // 현금성 잔고
+  $('an-var-legend').innerHTML = `<span style="--dot:${cVar}">나머지</span><span style="--dot:${cEv}">이벤트</span><span class="nodot muted">막대 탭 → 그 달</span>${mk}`;
   const cash = yms.map(cashBal); const target = fixedMonthly() * runwayTarget();
-  const cAmb = cssVar('--amber'), cRed = cssVar('--red');
   const lastIdx = cash.map((v, i) => v != null ? i : -1).filter(i => i >= 0).pop();
   const rw = lastIdx != null ? runwayFor(yms[lastIdx]) : null;
-  $('an-cash-sub').textContent = rw != null ? `버팀 ${rw.toFixed(1)}개월 · 목표 ${runwayTarget()}` : '';
+  $('an-cash-sub').textContent = rw != null ? `${rw.toFixed(1)}개월 · 목표 ${runwayTarget()}개월` : '—';
   const below = yms.filter((y, i) => cash[i] != null && target && cash[i] < target);
-  mkChart('an-cash-chart', { type: 'line', data: { labels, datasets: [
-    { label: '현금성 잔고', data: cash, borderColor: cAmb, backgroundColor: hexA(cAmb, .12), borderWidth: 2, pointRadius: cash.map((v, i) => v != null && target && v < target ? 4 : 2), pointBackgroundColor: cash.map(v => v != null && target && v < target ? cRed : cAmb), spanGaps: true, fill: false, tension: .25 },
-    { label: `목표선 (고정 × ${runwayTarget()})`, data: yms.map(() => target || null), borderColor: hexA(cAmb, .7), borderDash: [4, 3], borderWidth: 1, pointRadius: 0, fill: { target: 'origin', above: hexA(cRed, .06) } },
-  ] }, options: chartBase() });
-  $('an-cash-note').innerHTML = target ? `목표선 = 고정 ${fmtKo(fixedMonthly())} × ${runwayTarget()}개월 = ${fmtKo(target)}. ${below.length ? `<span class="neg">● 목표선 아래 ${below.length}개월 (${below.map(ymShort).join(', ')})</span> — 홈 🔴 "현금 버팀" 알림과 같은 조건.` : '목표선 아래로 내려간 달 없음.'}` : '정기 지출을 등록하면 목표선이 생깁니다.';
-  // 표
+  $('an-cash-note').innerHTML = target
+    ? `현재 현금성 ${lastIdx != null ? fmtKo(cash[lastIdx]) : '—'} · 목표선 ${fmtKo(target)} (고정 ${fmtKo(fixedMonthly())} × ${runwayTarget()}개월). ${below.length ? `<span class="warn-text">목표선 미만 ${below.length}개월 (${below.map(ymShort).join(', ')})</span> · 경고 기준은 ${runwayWarn()}개월 미만.` : '목표선 미만 달 없음.'}`
+    : '정기 지출을 등록하면 현금 버팀 목표가 계산됩니다.';
   const n = closed.length || 1;
   const avgInc = closed.reduce((s, r) => s + r.incomeSum, 0) / n, avgFix = closed.reduce((s, r) => s + r.fixedSum, 0) / n, avgSav = closed.reduce((s, r) => s + r.saving, 0) / n, sumLeft = closed.reduce((s, r) => s + r.delta, 0);
   const fixChanges = markers.map((v, i) => v != null ? `${ymShort(yms[i])} ${fmtSigned(v)}` : null).filter(Boolean);
   const line = (n_, s, a, cls = '', ex = '') => `<div class="cf-line ${ex}"><span class="n">${n_}${s ? `<small>${s}</small>` : ''}</span><span class="a ${cls}">${a}</span></div>`;
   $('an-cf-table').innerHTML = closed.length ? line('수입', `월평균 · 마감 ${closed.length}개월`, fmtNum(avgInc)) + line('고정 지출', `${avgInc ? `수입의 ${Math.round(avgFix / avgInc * 100)}%` : ''}${fixChanges.length ? ` · <span class="warn-text">변경 ${fixChanges.join(', ')}</span>` : ''}`, fmtNum(avgFix)) + line('변동 지출', `이벤트 제외 ${fmtNum(avgEx)}`, fmtNum(avg)) + line('저축·투자', avgInc ? `저축률 ${Math.round(avgSav / avgInc * 100)}%` : '', fmtNum(avgSav)) + line('남은 현금', `${closed.length}개월 누적`, fmtSigned(sumLeft), sumLeft >= 0 ? 'pos' : 'neg', 'tot') : `<div class="dim small">이 기간에 마감된 달이 없습니다.</div>`;
-  // 이벤트
   const evMap = new Map();
   for (const t of txs) if (yms.includes(t.ym) && t.tagId) { const k = t.tagId; if (!evMap.has(k)) evMap.set(k, { sum: 0, yms: new Set() }); evMap.get(k).sum += Number(t.amount) || 0; evMap.get(k).yms.add(t.ym); }
   const evList = [...evMap.entries()].map(([id, v]) => ({ tag: tagById(id) || { name: '(삭제된 이벤트)', color: '#8b909e' }, ...v })).sort((a, b) => [...b.yms].sort().pop().localeCompare([...a.yms].sort().pop()));
   $('an-ev-sub').textContent = evList.length ? `${evList.length}개 · ${fmtKo(evList.reduce((s, e) => s + e.sum, 0))}` : '없음';
-  $('an-ev-list').innerHTML = evList.length ? evList.map(e => { const ys = [...e.yms].sort(); return `<div class="ev-row" data-goto-ym="${ys[ys.length - 1]}"><span class="ev-color" style="background:${escapeHtml(e.tag.color || '#5b8def')}"></span><span class="m">${escapeHtml(e.tag.name)} · ${ys.length > 1 ? `${monthOf(ys[0])}~${monthOf(ys[ys.length - 1])}월` : `${monthOf(ys[0])}월`}</span><span class="a">${fmtNum(e.sum)}</span></div>`; }).join('') : `<div class="dim small">기간 내 이벤트 지출 없음</div>`;
+  $('an-ev-list').innerHTML = evList.length ? evList.map(e => { const ys = [...e.yms].sort(); return `<div class="ev-row" data-goto-ym="${ys[ys.length - 1]}"><span class="ev-color" style="background:${safeHex(e.tag.color)}"></span><span class="m">${escapeHtml(e.tag.name)} · ${ys.length > 1 ? `${monthOf(ys[0])}~${monthOf(ys[ys.length - 1])}월` : `${monthOf(ys[0])}월`}</span><span class="a">${fmtNum(e.sum)}</span></div>`; }).join('') : `<div class="dim small">기간 내 이벤트 지출 없음</div>`;
 }
 function renderAnNw() {
   const yms = periodYms().filter(y => monByYm.has(y) || liabByYm.has(y));
   const labels = yms.map(ymShort);
-  $('an-nw-exre').classList.toggle('active', anNwExRe); $('an-nw-split').classList.toggle('active', anNwSplit);
-  const Ts = yms.map(y => totals(y, { exRe: anNwExRe }));
-  const cG = cssVar('--green'), cR = cssVar('--red'), cT = cssVar('--text3');
-  const ds = anNwSplit ? [
-    { label: '자산', data: Ts.map(t => t.assets), borderColor: cG, borderWidth: 2, pointRadius: 2, tension: .2 },
-    { label: '부채', data: Ts.map(t => t.liab), borderColor: cR, borderWidth: 2, pointRadius: 2, tension: .2 },
-  ] : [
-    { label: '순자산', data: Ts.map(t => t.net), borderColor: cG, backgroundColor: hexA(cG, .1), borderWidth: 2, pointRadius: 2, tension: .2, fill: true },
-    { label: '0', data: yms.map(() => 0), borderColor: hexA(cT, .8), borderDash: [4, 3], borderWidth: 1, pointRadius: 0 },
-  ];
-  mkChart('an-nw-chart', { type: 'line', data: { labels, datasets: ds }, options: chartBase() });
-  const last = Ts[Ts.length - 1], first = Ts[0];
-  $('an-nw-legend').innerHTML = last ? (anNwSplit ? `<span style="--dot:${cG}">자산 ${fmtKo(last.assets)}</span><span style="--dot:${cR}">부채 ${fmtKo(last.liab)}</span>` : `<span style="--dot:${cG}">순자산${anNwExRe ? '(부동산 제외)' : ''} ${fmtKo(first.net)} → ${fmtKo(last.net)}</span><span class="nodot muted">${fmtKoSigned(last.net - first.net)} · ${yms.length}개월</span>`) + (anNwExRe ? `<span class="nodot muted">"부동산 제외" = 부동산 자산·담보 부채 모두 제외 · 끄면 공시가 포함 계단 그래프</span>` : '') : '<span class="nodot dim">데이터 없음</span>';
+  $('an-nw-modes').querySelectorAll('[data-nwmode]').forEach(b => b.classList.toggle('active', b.dataset.nwmode === anNwMode));
+  const Tall = yms.map(y => totals(y));
+  const Tfin = yms.map(y => totals(y, { exRe: true }));
+  const hasRe = Tall.some(t => t.re > 0 || t.mortgage > 0);
+  const cG = cssVar('--green'), cB = cssVar('--acat-cash'), cP = cssVar('--accent'), cM = cssVar('--text3');
+
+  $('an-nw-sub').textContent =
+    anNwMode === 'fin' ? '금융 순자산 성장 (부동산 가격 노이즈 제외)' :
+    anNwMode === 'decomp' ? '월별 순자산 증가를 금융 · 주담대 원금상환 · 재평가로 분해' :
+    '부동산 순지분(평가액−주담대) + 금융 순자산 누적';
+  $('an-nw-mort-wrap').style.display = (anNwMode === 'fin' && hasRe) ? '' : 'none';
+  $('an-nw-mort-chk').checked = anNwMortPay;
+
+  if (!yms.length) {
+    mkChart('an-nw-chart', { type: 'line', data: { labels: [], datasets: [] }, options: chartBase() });
+    $('an-nw-legend').innerHTML = '<span class="nodot dim">데이터 없음</span>';
+    return;
+  }
+
+  if (anNwMode === 'fin') {
+    let cumMort = 0;
+    const series = yms.map((y, i) => {
+      if (i > 0) cumMort += Math.max(0, Tall[i - 1].mortgage - Tall[i].mortgage);
+      return Tfin[i].net + (anNwMortPay ? cumMort : 0);
+    });
+    mkChart('an-nw-chart', { type: 'line', data: { labels, datasets: [
+      { label: anNwMortPay ? '금융 + 원금상환' : '금융 순자산', data: series, borderColor: cG, backgroundColor: hexA(cG, .12), borderWidth: 2.2, pointRadius: 2.5, tension: .2, fill: true },
+    ] }, options: chartBase() });
+    const first = series[0], last = series[series.length - 1];
+    $('an-nw-legend').innerHTML = `<span style="--dot:${cG}">금융 순자산 ${fmtKo(first)} → ${fmtKo(last)}</span><span class="nodot muted">${fmtKoSigned(last - first)} · ${yms.length}개월${anNwMortPay && cumMort ? ` (원금상환 +${fmtKo(cumMort)} 포함)` : ''}</span>`;
+    return;
+  }
+
+  if (anNwMode === 'decomp') {
+    const dFin = [], dMort = [], dRe = [];
+    for (let i = 0; i < yms.length; i++) {
+      const prevT = i > 0 ? Tall[i - 1] : (latestYmWithData(prevYm(yms[0])) ? totals(latestYmWithData(prevYm(yms[0]))) : null);
+      const prevF = i > 0 ? Tfin[i - 1] : (latestYmWithData(prevYm(yms[0])) ? totals(latestYmWithData(prevYm(yms[0])), { exRe: true }) : null);
+      dFin.push(prevF ? Tfin[i].net - prevF.net : 0);
+      dMort.push(prevT ? Math.max(0, prevT.mortgage - Tall[i].mortgage) : 0);
+      dRe.push(prevT ? Tall[i].re - prevT.re : 0);
+    }
+    const base = chartBase();
+    base.scales.x.stacked = true; base.scales.y.stacked = true;
+    mkChart('an-nw-chart', { type: 'bar', data: { labels, datasets: [
+      { label: '금융 증감', data: dFin, backgroundColor: cG, stack: 'nw', borderRadius: 3 },
+      { label: '주담대 원금상환', data: dMort, backgroundColor: cB, stack: 'nw', borderRadius: 3 },
+      { label: '부동산 재평가', data: dRe, backgroundColor: hexA(cM, .75), stack: 'nw', borderRadius: 3 },
+    ] }, options: base });
+    const sFin = dFin.reduce((a, b) => a + b, 0), sMort = dMort.reduce((a, b) => a + b, 0), sRe = dRe.reduce((a, b) => a + b, 0);
+    $('an-nw-legend').innerHTML = `<span style="--dot:${cG}">금융 ${fmtKoSigned(sFin)}</span><span style="--dot:${cB}">원금상환 ${fmtKoSigned(sMort)}</span>${sRe ? `<span style="--dot:${cM}">재평가 ${fmtKoSigned(sRe)}</span>` : ''}`;
+    return;
+  }
+
+  const reEq = Tall.map(t => Math.max(0, t.re - t.mortgage));
+  const finArr = Tfin.map(t => t.net);
+  const base = chartBase();
+  base.scales.y.stacked = true;
+  mkChart('an-nw-chart', { type: 'line', data: { labels, datasets: [
+    { label: '부동산 순지분', data: reEq, borderColor: cP, backgroundColor: hexA(cP, .22), borderWidth: 1.8, pointRadius: 2, tension: .2, fill: true, stack: 's' },
+    { label: '금융 순자산', data: finArr, borderColor: cG, backgroundColor: hexA(cG, .28), borderWidth: 2, pointRadius: 2, tension: .2, fill: true, stack: 's' },
+  ] }, options: base });
+  const lastAll = Tall[Tall.length - 1], lastFin = Tfin[Tfin.length - 1];
+  const lastEq = Math.max(0, lastAll.re - lastAll.mortgage);
+  $('an-nw-legend').innerHTML = `<span style="--dot:${cG}">금융 ${fmtKo(lastFin.net)}</span><span style="--dot:${cP}">부동산 지분 ${fmtKo(lastEq)}</span><span class="nodot muted">합계 ${fmtKo(lastAll.net)}</span>`;
 }
 function renderAnTr() {
   const yms = periodYms().filter(y => monByYm.has(y));
   const labels = yms.map(ymShort);
   $('an-tr-mode-amt').classList.toggle('active', !anTrPct); $('an-tr-mode-pct').classList.toggle('active', anTrPct);
+  $('an-tr-sub').textContent = anTrPct ? '총투입(deposited) 기준 누적 수익률' : '총투입 원금 대비 평가액';
   const Ts = yms.map(y => totals(y));
-  const cP = cssVar('--acat-trading'), cT = cssVar('--text2');
+  const hasTr = Ts.some(t => t.tracked > 0);
+  $('an-inv-card').style.display = hasTr ? '' : 'none';
+  if (!hasTr) return;
+  const cP = cssVar('--acat-longterm'), cT = cssVar('--text2');
   const ds = anTrPct
-    ? [{ label: '누적 수익률', pct: true, data: Ts.map(t => t.trackedPrn ? (t.tracked - t.trackedPrn) / t.trackedPrn : null), borderColor: cP, borderWidth: 2, pointRadius: 2, tension: .2, spanGaps: true }]
-    : [{ label: '평가액', data: Ts.map(t => t.tracked || null), borderColor: cP, backgroundColor: hexA(cP, .1), borderWidth: 2, pointRadius: 2, tension: .2, fill: true, spanGaps: true },
-       { label: '원금', data: Ts.map(t => t.trackedPrn || null), borderColor: hexA(cT, .9), borderDash: [4, 3], borderWidth: 1.5, pointRadius: 0, spanGaps: true }];
+    ? [{ label: '누적 수익률', pct: true, data: Ts.map(t => t.trackedDep > 0 ? (t.tracked - t.trackedPrn) / t.trackedDep : null), borderColor: cP, borderWidth: 2, pointRadius: 2.5, tension: .2, spanGaps: true }]
+    : [{ label: '평가액', data: Ts.map(t => t.tracked || null), borderColor: cP, backgroundColor: hexA(cP, .12), borderWidth: 2, pointRadius: 2.5, tension: .2, fill: true, spanGaps: true },
+       { label: '순투입 원금', data: Ts.map(t => t.tracked ? t.trackedPrn : null), borderColor: hexA(cT, .85), borderDash: [4, 3], borderWidth: 1.5, pointRadius: 0, spanGaps: true }];
   const base = chartBase();
   if (anTrPct) base.scales.y.ticks.callback = v => `${(v * 100).toFixed(0)}%`;
   mkChart('an-tr-chart', { type: 'line', data: { labels, datasets: ds }, options: base });
   const last = Ts.filter(t => t.tracked).pop();
-  $('an-tr-legend').innerHTML = last ? (anTrPct ? `<span style="--dot:${cP}">누적 ${fmtPct(last.trackedPrn ? (last.tracked - last.trackedPrn) / last.trackedPrn : 0, 2)}</span>` : `<span style="--dot:${cP}">평가액 ${fmtKo(last.tracked)}</span><span style="--dot:${cT}">원금 ${fmtKo(last.trackedPrn)}</span><span class="nodot muted">누적수익 ${fmtKoSigned(last.tracked - last.trackedPrn)}</span>`) : '<span class="nodot dim">추적 자산 데이터 없음</span>';
+  const lastRate = last && last.trackedDep > 0 ? (last.tracked - last.trackedPrn) / last.trackedDep : 0;
+  $('an-tr-legend').innerHTML = last ? (anTrPct ? `<span style="--dot:${cP}">누적 ${fmtPct(lastRate, 2)}</span><span class="nodot muted">누적수익 ${fmtKoSigned(last.tracked - last.trackedPrn)} · 총투입 ${fmtKo(last.trackedDep)}</span>` : `<span style="--dot:${cP}">평가액 ${fmtKo(last.tracked)}</span><span style="--dot:${cT}">순원금 ${fmtKo(last.trackedPrn)}</span><span class="nodot muted">누적수익 ${fmtKoSigned(last.tracked - last.trackedPrn)} (${fmtPct(lastRate)})</span>`) : '<span class="nodot dim">추적 자산 데이터 없음</span>';
 }
 
 /* ══════════════════════════════════════════════════════
@@ -2496,7 +2802,9 @@ function closeSaveDraft() {
     const d = { savedAt: new Date().toISOString(),
       rows: CL.rows.map(r => ({ id: r.a.id, balance: r.balance, deposit: r.deposit, principal: r.principal, rate: r.rate })),
       liabs: CL.liabRows.map(r => ({ id: r.l.id, balance: r.balance })),
-      salary: CL.salary, extra: CL.extra, incomePrefilled: CL.incomePrefilled, applyMaster: !!CL.applyMaster, overrides: [...CL.overrides.fixed.entries()] };
+      salary: CL.salary, extra: CL.extra, incomePrefilled: CL.incomePrefilled, applyMaster: !!CL.applyMaster,
+      excludeMortPrincipal: CL.excludeMortPrincipal !== false, cashAdj: CL.cashAdj || 0,
+      overrides: [...CL.overrides.fixed.entries()] };
     localStorage.setItem(draftKey(CL.ym), JSON.stringify(d));
   } catch (e) {}
 }
@@ -2514,6 +2822,8 @@ function closeApplyDraft(d) {
   if (d.extra !== undefined && !same(CL.extra, d.extra)) { CL.extra = d.extra; changed = true; }
   if (d.incomePrefilled === false) CL.incomePrefilled = false;
   if (d.applyMaster) { CL.applyMaster = true; changed = true; }
+  if (d.excludeMortPrincipal !== undefined) CL.excludeMortPrincipal = d.excludeMortPrincipal;
+  if (d.cashAdj !== undefined && !same(CL.cashAdj || 0, d.cashAdj)) { CL.cashAdj = d.cashAdj; changed = true; }
   for (const [k, v] of d.overrides || []) { if (CL.overrides.fixed.get(k) !== v) changed = true; CL.overrides.fixed.set(k, v); }
   return changed;
 }
@@ -2533,7 +2843,6 @@ function openCloseModal(ym) {
     const rate = cur === 'KRW' ? 1 : (ex?.fxRate ?? (pv && a.noRevalue ? pv.fxRate : null) ?? fxRate(cur));
     let balance = ex ? ex.balance : (a.noRevalue && pv ? pv.balance : null);
     const isStartRow = !pv || !!ex?.isStart;
-    // 시작월 원금은 통화 무관 원화로 입력 (principal KRW 저장, principalNative는 환율로 역산)
     const prnPrefill = isStartRow && ex && ex.principal != null ? Number(ex.principal) : null;
     return { a, ex, pv, cur, rate, balance, deposit: ex ? ex.deposit : null, principal: (prnPrefill != null && ex && Math.abs(prnPrefill - (Number(ex.balanceKrw) || 0)) > 0.5) ? prnPrefill : null, auto: !ex && a.noRevalue && pv != null,
       group: isCashAcc(a) ? 'cash' : a.trackPerformance ? 'track' : 'other' };
@@ -2541,13 +2850,29 @@ function openCloseModal(ym) {
   const liabRows = liveLiabs().map(l => { const ex = liabDoc(ym, l.id); const pv = (() => { let b = null; for (const d of liabAll) if (d.liabKey === l.id && d.ym < ym && (!b || d.ym > b.ym)) b = d; return b; })(); return { l, ex, pv, balance: ex ? ex.balance : null }; });
   const cf = cfByYm.get(ym) || null;
   const lastCf = lastCfBefore(ym);
-  CL = { ym, rows, liabRows, step: 1, cf, salary: cf ? cfSalary(cf) : (lastCf ? cfSalary(lastCf) : null), extra: cf ? (Number(cf.extraIncome) || 0) : null, incomePrefilled: !cf, overrides: { fixed: new Map() }, cashPrev: cashBal(prev) };
-  if (cf) { for (const i of cf.fixed || []) if (i.recId) CL.overrides.fixed.set(i.recId, Number(i.amount) || 0); }
+  CL = {
+    ym, rows, liabRows, step: 1, cf,
+    salary: cf ? cfSalary(cf) : (lastCf ? cfSalary(lastCf) : null),
+    extra: cf ? (Number(cf.extraIncome) || 0) : null,
+    incomePrefilled: !cf,
+    excludeMortPrincipal: cf ? (cf.excludeMortPrincipal !== false) : true,
+    cashAdj: cf ? (Number(cf.cashAdj) || 0) : 0,
+    overrides: { fixed: new Map() },
+    cashPrev: cashBal(prev)
+  };
+  // v2.1 버그 수정: 마스터와 실제로 금액이 달랐고 과거 박제 유지 중일 때만 overrides 채움 → 최신 달 마스터 변경 반영 정상화
+  if (cf) {
+    const isPast = allYms.some(y => y > ym && cfByYm.has(y));
+    if (isPast) {
+      for (const i of cf.fixed || []) { const key = i.recId || i.name; if (key) CL.overrides.fixed.set(key, Number(i.amount) || 0); }
+    }
+  }
   $('close-title').textContent = `${ymLabel(ym)} 마감${cf ? ' 수정' : ''}`;
   if (rows.some(r => r.cur !== 'KRW' && !r.rate)) showToast('환율이 없는 통화가 있어요 — 설정 › 환율에서 먼저 넣어주세요');
   const draft = closeLoadDraft(ym);
   if (draft && closeApplyDraft(draft)) closeShowDraftNote(draft); else { closeShowDraftNote(null); if (draft) closeClearDraft(ym); }
-  $('btn-close-delete').style.display = (rows.some(r => r.ex) || liabRows.some(r => r.ex) || cfByYm.has(ym)) ? '' : 'none';   // 박제가 있을 때만
+  const hasAnySaved = !!(monByYm.get(ym)?.size || liabByYm.get(ym)?.size || cfByYm.has(ym));
+  $('btn-close-delete').style.display = hasAnySaved ? '' : 'none';
   showCloseStep(1); closeRenderRows(true); openOv('ov-close');
 }
 function showCloseStep(n) {
@@ -2555,45 +2880,71 @@ function showCloseStep(n) {
   $('close-pane-1').classList.toggle('active', n === 1); $('close-pane-2').classList.toggle('active', n === 2);
   $('step-2').classList.toggle('on', n === 2);
 }
+function closeRowHtml(r, i) {
+  const a = r.a; const fx = r.cur !== 'KRW';
+  const curEsc = escapeHtml(r.cur);
+  const imode = (r.cur === 'KRW' || r.cur === 'JPY') ? 'numeric' : 'decimal';
+  const sub = [fx ? `${curEsc} · 환율 <span id="cl-rate-${i}">${fmtRate(r.rate, r.cur)}</span> <button type="button" tabindex="-1" data-fxreset="${i}" title="현재 환율로">↻</button>` : '', r.pv ? `${r.pv.ym === prevYm(CL.ym) ? '전월' : ymShort(r.pv.ym)} ${fmtNative(r.pv.balance, r.cur)}` : (a.trackPerformance ? '첫 입력 → 시작월' : '첫 입력'), a.noRevalue ? '재평가 안 함' : ''].filter(Boolean).join(' · ');
+  let out = `<div class="cl-row"><div class="n">${escapeHtml(a.name)} ${a.trackPerformance ? '<span class="badge trk">추적</span>' : ''}<small>${sub}</small></div>
+    ${wrapIn(r.cur, `<input class="cl-in ${r.auto ? 'auto' : ''}" data-bal="${i}" data-cur="${curEsc}" inputmode="${imode}" placeholder="${r.ex ? '비우면 삭제' : '0 또는 잔고'}" value="${r.balance != null ? fmtNative(r.balance, r.cur) : ''}">`)}</div>`;
+  if (a.trackPerformance) {
+    const isStartRow = !r.pv || !!r.ex?.isStart;
+    out += isStartRow
+      ? `<div class="cl-row sub"><div class="n">원금 <span class="badge">시작월</span> <span class="muted">지금까지 넣은 돈 · ${r.cur !== 'KRW' ? '원화로 입력 · ' : ''}비우면 잔고와 같음</span></div>${wrapIn('KRW', `<input class="cl-in" data-prn="${i}" data-cur="KRW" inputmode="numeric" placeholder="= 잔고 ${r.cur !== 'KRW' ? '(원화)' : ''}" value="${r.principal != null ? fmtNum(r.principal) : ''}">`)}</div>`
+      : `<div class="cl-row sub"><div class="n">입출금 <span class="muted">이번 달 넣은(+)·뺀(−) 돈 · 원금에 누적</span></div>${wrapIn(r.cur, `<input class="cl-in" data-dep="${i}" data-cur="${curEsc}" inputmode="${imode}" placeholder="0" value="${r.deposit ? fmtNative(r.deposit, r.cur) : ''}">`)}<button type="button" tabindex="-1" class="cl-sign${r.deposit < 0 ? ' on' : ''}" data-sign="${i}" title="입금(+) / 출금(−) 전환" aria-label="부호 전환">±</button></div>`;
+    out += `<div class="cl-calc" id="cl-calc-${i}"></div>`;
+  }
+  return out;
+}
 function closeRenderRows(full) {
   if (!CL) return;
   const $r = $('close-rows');
+  const hasAnyMaster = CL.rows.length > 0 || CL.liabRows.length > 0;
+  $('btn-close-next').disabled = !hasAnyMaster;
   if (full) {
-    const groups = [['cash', '현금성', '<span class="badge">현금흐름 계산에 포함</span>'], ['track', '추적 자산', ''], ['other', '기타 자산', '']];
+    // 금융·투자(현금성·추적 자산) 최상단, 재평가 안 함 고정 자산(아파트 등)은 갱신 달이 아니면 접어둠
+    const groups = [['cash', '현금성', '<span class="badge">현금흐름 계산에 포함</span>'], ['track', '투자 · 추적 자산', ''], ['other', '기타 자산', '']];
     let html = '';
+    const fixedKeepRows = [];
     for (const [g, label, extra] of groups) {
-      const list = CL.rows.filter(r => r.group === g); if (!list.length) continue;
+      const allList = CL.rows.filter(r => r.group === g); if (!allList.length) continue;
+      const list = [];
+      for (const r of allList) {
+        const isRenewMonth = Number(r.a.revalueMonth) === monthOf(CL.ym);
+        if (g === 'other' && r.a.noRevalue && r.balance != null && !isRenewMonth) fixedKeepRows.push(r);
+        else list.push(r);
+      }
+      if (!list.length) continue;
       html += `<div class="grp-label">${label} ${extra}</div>`;
-      list.forEach(r => { const i = CL.rows.indexOf(r); const a = r.a; const fx = r.cur !== 'KRW';
-        const sub = [fx ? `${r.cur} · 환율 <span id="cl-rate-${i}">${fmtNum(r.rate)}</span> <button data-fxreset="${i}" title="현재 환율로">↻</button>` : '', r.pv ? `${r.pv.ym === prevYm(CL.ym) ? '전월' : ymShort(r.pv.ym)} ${fmtNative(r.pv.balance, r.cur)}` : (a.trackPerformance ? '첫 입력 → 시작월' : '첫 입력'), a.noRevalue ? '재평가 안 함' : ''].filter(Boolean).join(' · ');
-        html += `<div class="cl-row"><div class="n">${escapeHtml(a.name)} ${a.trackPerformance ? '<span class="badge trk">추적</span>' : ''}<small>${sub}</small></div>
-          ${wrapIn(r.cur, `<input class="cl-in ${r.auto ? 'auto' : ''}" data-bal="${i}" data-cur="${r.cur}" inputmode="decimal" placeholder="${r.ex ? '비우면 삭제' : '잔고'}" value="${r.balance != null ? fmtNative(r.balance, r.cur) : ''}">`)}</div>`;
-        if (a.trackPerformance) {
-          const isStartRow = !r.pv || !!r.ex?.isStart;
-          html += isStartRow
-            ? `<div class="cl-row sub"><div class="n">원금 <span class="badge">시작월</span> <span class="muted">지금까지 넣은 돈 누적 · ${r.cur !== 'KRW' ? '원화로 입력 · ' : ''}비우면 잔고와 같음</span></div>${wrapIn('KRW', `<input class="cl-in" data-prn="${i}" data-cur="KRW" inputmode="numeric" placeholder="= 잔고 ${r.cur !== 'KRW' ? '(원화)' : ''}" value="${r.principal != null ? fmtNum(r.principal) : ''}">`)}</div>`
-            : `<div class="cl-row sub"><div class="n">입출금 <span class="muted">이번 달 넣은(+)·뺀(−) 돈 · 원금에 누적</span></div>${wrapIn(r.cur, `<input class="cl-in" data-dep="${i}" data-cur="${r.cur}" inputmode="decimal" placeholder="0" value="${r.deposit ? fmtNative(r.deposit, r.cur) : ''}">`)}<button type="button" class="cl-sign${r.deposit < 0 ? ' on' : ''}" data-sign="${i}" title="입금(+) / 출금(−) 전환" aria-label="부호 전환">±</button></div>`;
-        }
-        if (a.trackPerformance) html += `<div class="cl-calc" id="cl-calc-${i}"></div>`;
-      });
+      list.forEach(r => { html += closeRowHtml(r, CL.rows.indexOf(r)); });
+    }
+    if (fixedKeepRows.length) {
+      const fSum = fixedKeepRows.reduce((s, r) => s + (rowKrw(r) || 0), 0);
+      html += `<details class="cl-fixed-details"><summary><span>고정 자산 ${fixedKeepRows.length}건 유지 중 (${fixedKeepRows.map(r => escapeHtml(r.a.name)).join(', ')})</span><span>${fmtKo(fSum)} ▸</span></summary>`;
+      fixedKeepRows.forEach(r => { html += closeRowHtml(r, CL.rows.indexOf(r)); });
+      html += `</details>`;
     }
     if (CL.liabRows.length) {
       html += `<div class="grp-label">부채</div>`;
-      CL.liabRows.forEach((r, i) => { html += `<div class="cl-row"><div class="n">${escapeHtml(r.l.name)}<small>${r.pv ? `${r.pv.ym === prevYm(CL.ym) ? '전월' : ymShort(r.pv.ym)} ${fmtNum(r.pv.balance)}` : '첫 입력'}</small></div>${wrapIn('KRW', `<input class="cl-in" data-liab="${i}" inputmode="numeric" placeholder="${r.ex ? '비우면 삭제' : '잔고'}" value="${r.balance != null ? fmtNum(r.balance) : ''}">`)}</div>`; });
+      CL.liabRows.forEach((r, i) => { html += `<div class="cl-row"><div class="n">${escapeHtml(r.l.name)}${r.l.mortgage ? ' <span class="badge">담보</span>' : ''}<small>${r.pv ? `${r.pv.ym === prevYm(CL.ym) ? '전월' : ymShort(r.pv.ym)} ${fmtNum(r.pv.balance)}` : '첫 입력'}</small></div>${wrapIn('KRW', `<input class="cl-in" data-liab="${i}" inputmode="numeric" placeholder="${r.ex ? '비우면 삭제' : '0 또는 잔고'}" value="${r.balance != null ? fmtNum(r.balance) : ''}">`)}</div>`; });
     }
-    if (!CL.rows.length && !CL.liabRows.length) html = `<div class="empty-state">계좌가 없습니다<div class="hint">설정 › 계좌 · 부채에서 먼저 추가하세요</div></div>`;
+    if (!hasAnyMaster) {
+      html = `<div class="empty-state">등록된 계좌가 없습니다<div class="hint" style="margin:6px 0 12px;">먼저 입출금·투자 계좌를 등록해야 마감을 시작할 수 있습니다</div><button class="btn-p" id="btn-cl-goto-acc">계좌 추가하러 가기</button></div>`;
+    } else {
+      html += `<p class="note-line" style="margin-top:8px;">잔고가 0원이면 <b>0</b>을 입력하세요. 빈칸은 결산에서 제외(수정 시 삭제)됩니다.</p>`;
+    }
     $r.innerHTML = html;
-    $r.querySelectorAll('[data-bal]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur); const i = +el.dataset.bal; CL.rows[i].balance = parseNum(el.value); CL.rows[i].auto = false; el.classList.remove('auto'); closeUpdatePreview(); closeSaveDraft(); }));
-    $r.querySelectorAll('[data-dep]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur); const i = +el.dataset.dep; CL.rows[i].deposit = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
-    $r.querySelectorAll('[data-prn]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur); const i = +el.dataset.prn; CL.rows[i].principal = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
-    $r.querySelectorAll('[data-liab]').forEach(el => el.addEventListener('input', () => { fmtLive(el); const i = +el.dataset.liab; CL.liabRows[i].balance = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
+    const $ga = $('btn-cl-goto-acc'); if ($ga) $ga.onclick = () => { closeOv('ov-close'); go('settings'); openAccountModal(null); };
+    $r.querySelectorAll('[data-bal]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur, false); const i = +el.dataset.bal; CL.rows[i].balance = parseNum(el.value); CL.rows[i].auto = false; el.classList.remove('auto'); closeUpdatePreview(); closeSaveDraft(); }));
+    $r.querySelectorAll('[data-dep]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur, true); const i = +el.dataset.dep; CL.rows[i].deposit = parseNum(el.value); const b = $r.querySelector(`[data-sign="${i}"]`); if (b) b.classList.toggle('on', el.value.trim().startsWith('-')); closeUpdatePreview(); closeSaveDraft(); }));
+    $r.querySelectorAll('[data-prn]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur, false); const i = +el.dataset.prn; CL.rows[i].principal = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
+    $r.querySelectorAll('[data-liab]').forEach(el => el.addEventListener('input', () => { fmtLive(el, 'KRW', false); const i = +el.dataset.liab; CL.liabRows[i].balance = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
     $r.querySelectorAll('[data-sign]').forEach(b => {
-      b.addEventListener('pointerdown', e => e.preventDefault());   // 입력칸 포커스·키보드 유지
+      b.addEventListener('pointerdown', e => e.preventDefault());
       b.addEventListener('click', () => { const el = $r.querySelector(`[data-dep="${b.dataset.sign}"]`); if (!el) return; const v = el.value.trim();
         el.value = v.startsWith('-') ? v.slice(1) : '-' + v; el.dispatchEvent(new Event('input')); });
     });
-    $r.querySelectorAll('[data-dep]').forEach(el => el.addEventListener('input', () => { const b = $r.querySelector(`[data-sign="${el.dataset.dep}"]`); if (b) b.classList.toggle('on', el.value.trim().startsWith('-')); }));
-    $r.querySelectorAll('[data-fxreset]').forEach(el => el.addEventListener('click', () => { const i = +el.dataset.fxreset; const r = CL.rows[i]; const now = fxRate(r.cur); if (!now) { showToast('현재 환율이 없습니다 — 설정에서 갱신'); return; } r.rate = now; $(`cl-rate-${i}`).textContent = fmtNum(now); closeUpdatePreview(); closeSaveDraft(); showToast(`${r.cur} 환율 ${fmtNum(now)} 적용`); }));
+    $r.querySelectorAll('[data-fxreset]').forEach(el => el.addEventListener('click', () => { const i = +el.dataset.fxreset; const r = CL.rows[i]; const now = fxRate(r.cur); if (!now) { showToast('현재 환율이 없습니다 — 설정에서 갱신'); return; } r.rate = now; $(`cl-rate-${i}`).textContent = fmtRate(now, r.cur); closeUpdatePreview(); closeSaveDraft(); showToast(`${r.cur} 환율 ${fmtRate(now, r.cur)} 적용`); }));
   }
   closeUpdatePreview();
 }
@@ -2602,12 +2953,11 @@ function rowCalc(r) {
   const balKrw = rowKrw(r); if (balKrw == null) return null;
   const depNative = Number(r.deposit) || 0; const depKrw = r.cur === 'KRW' ? depNative : Math.round(depNative * r.rate);
   const pv = r.pv; const isStart = !pv || (r.ex && r.ex.isStart);
-  // 투입/회수 분리: principal(순투입) = deposited − withdrawn 은 호환용, 수익률 분모는 deposited(총투입)라 100% 넘게 회수해도 정상
   if (isStart) { const principal = r.principal != null ? Math.round(Number(r.principal)) : balKrw; const prnN = r.cur === 'KRW' ? principal : (r.rate ? principal / r.rate : r.balance); const cumReturn = balKrw - principal; const deposited = Math.max(principal, 0); return { isStart: true, balKrw, depKrw: 0, depNative: 0, principal, principalNative: prnN, deposited, withdrawn: 0, monthlyReturn: 0, cumReturn, cumReturnRate: deposited > 0 ? cumReturn / deposited : 0 }; }
   const prevPrn = Number(pv.principal) || 0; const prevPrnN = pv.principalNative != null ? Number(pv.principalNative) : (r.cur !== 'KRW' && pv.fxRate ? prevPrn / Number(pv.fxRate) : prevPrn);
   const principal = prevPrn + depKrw; const principalNative = r.cur !== 'KRW' ? prevPrnN + depNative : principal;
   const deposited = (pv.deposited != null ? Number(pv.deposited) : Math.max(prevPrn, 0)) + Math.max(depKrw, 0); const withdrawn = (Number(pv.withdrawn) || 0) + Math.max(-depKrw, 0);
-  const monthlyReturn = balKrw - (Number(pv.balanceKrw) || 0) - depKrw; const cumReturn = balKrw - principal;   // = balKrw + withdrawn − deposited
+  const monthlyReturn = balKrw - (Number(pv.balanceKrw) || 0) - depKrw; const cumReturn = balKrw - principal;
   return { isStart: false, balKrw, depKrw, depNative, principal, principalNative, deposited, withdrawn, monthlyReturn, cumReturn, cumReturnRate: deposited > 0 ? cumReturn / deposited : 0 };
 }
 function closeUpdatePreview() {
@@ -2619,8 +2969,10 @@ function closeUpdatePreview() {
   CL.preview = { assets, liab, net: assets - liab, cash: hasCash ? cash : null };
   const exRe = CL.rows.filter(r => isRealEstate(r.a)).reduce((s, r) => s + (rowKrw(r) || 0), 0);
   const exMg = CL.liabRows.filter(r => isMortgage(r.l)).reduce((s, r) => s + (r.balance != null ? Math.round(r.balance) : 0), 0);
-  $('close-nw').textContent = fmtNum(CL.preview.net); $('close-nw').className = CL.preview.net >= 0 ? 'pos' : 'neg';
-  $('close-nw-sub').textContent = `순자산 미리보기${(exRe || exMg) ? ` · 부동산 제외 ${fmtNum(CL.preview.net - exRe + exMg)}` : ''}`;
+  const finNet = CL.preview.net - exRe + exMg;
+  const hasRe = !!(exRe || exMg);
+  $('close-nw').textContent = fmtNum(hasRe ? finNet : CL.preview.net); $('close-nw').className = (hasRe ? finNet : CL.preview.net) >= 0 ? 'pos' : 'neg';
+  $('close-nw-sub').textContent = hasRe ? `금융 순자산 미리보기 · 전체 ${fmtKo(CL.preview.net)}` : '순자산 미리보기';
 }
 async function closeSaveStep1() {
   if (!CL || !currentUid) return;
@@ -2630,7 +2982,8 @@ async function closeSaveStep1() {
     const a = r.a;
     if (r.balance == null) { if (r.ex) { batch.delete(P.monthlyDoc(ym, a.id)); nDel++; if (a.trackPerformance && hasLaterMonDoc(a.id, ym)) chainAccs.push(a.id); } continue; }
     const balKrw = rowKrw(r);
-    const base = { ym, accountId: a.id, accountName: a.name, currency: r.cur, financeType: a.financeType || 'current', financeCategory: a.financeCategory || null, trackPerformance: !!a.trackPerformance, assetsCategory: a.trackPerformance ? (a.assetsCategory || null) : null,
+    const base = { ym, accountId: a.id, accountName: a.name, currency: r.cur, financeType: a.financeType || 'current', financeCategory: a.financeCategory || null,
+      cashflowInclude: isCashAcc(a), trackPerformance: !!a.trackPerformance, assetsCategory: a.trackPerformance ? (a.assetsCategory || null) : null,
       balance: r.balance, balanceKrw: balKrw, fxRate: r.cur === 'KRW' ? null : r.rate, memo: r.ex?.memo ?? null, asOf, createdAt: r.ex?.createdAt ?? serverTimestamp(), updatedAt: serverTimestamp(),
       deposit: null, depositKrw: null, principal: null, principalNative: null, deposited: null, withdrawn: null, monthlyReturn: null, cumReturn: null, cumReturnRate: null, isStart: false };
     if (a.trackPerformance) { const c = rowCalc(r); Object.assign(base, { deposit: c.isStart ? null : c.depNative, depositKrw: c.isStart ? null : c.depKrw, principal: c.principal, principalNative: c.principalNative, deposited: c.deposited, withdrawn: c.withdrawn, monthlyReturn: c.monthlyReturn, cumReturn: c.cumReturn, cumReturnRate: c.cumReturnRate, isStart: c.isStart }); if (hasLaterMonDoc(a.id, ym)) chainAccs.push(a.id); }
@@ -2641,17 +2994,24 @@ async function closeSaveStep1() {
     batch.set(P.monLiabDoc(ym, r.l.id), sanitize({ ym, liabKey: r.l.id, name: r.l.name, type: r.l.type || 'current', mortgage: r.l.mortgage === true, balance: Math.round(r.balance), balanceKrw: Math.round(r.balance), fxRate: null, currency: 'KRW', asOf, createdAt: r.ex?.createdAt ?? serverTimestamp(), updatedAt: serverTimestamp() })); nSet++;
   }
   await batch.commit();
-  let chained = 0; for (const id of [...new Set(chainAccs)]) chained += await recalculateChain(id, ym);
+  let chained = 0; for (const id of [...new Set(chainAccs)]) chained += await recalculateChain(id, null);
   CL.saved1 = { nSet, nDel, chained };
   return CL.saved1;
+}
+/* Step 1 입력값 기준 당월 주담대 원금 상환액 미리보기 */
+function closeMortRepaidPreview() {
+  if (!CL) return 0;
+  let curMg = 0, prevMg = 0;
+  for (const r of CL.liabRows) if (isMortgage(r.l)) { if (r.balance != null) curMg += Math.round(r.balance); }
+  const prevL = liabByYm.get(prevYm(CL.ym));
+  if (!prevL) return 0;
+  for (const d of prevL.values()) if (isMortgage(liabById(d.liabKey), d)) prevMg += Number(d.balanceKrw) || 0;
+  return curMg > 0 || prevMg > 0 ? Math.max(0, prevMg - curMg) : 0;
 }
 /* 2/2 확인 */
 function closeItems() {
   const ym = CL.ym; const cf = CL.cf;
-  // 마감 수정 시에도 정기 마스터의 현재값(이름·금액·분류·추가·삭제)이 기준. 박제는 recId 없는 옛 항목만 유지.
-  // 박제와 마스터가 다른 항목은 changes에 담아 2단계에서 안내 → "이번 달만"으로 되돌릴 수 있게.
   const master = fixedItemsFor(ym); const changes = [];
-  // 뒤에 마감된 달이 있는 과거 월은 박제 유지(소급 방지) — "이 달에 반영" 버튼을 눌러야(CL.applyMaster) 마스터 적용
   const isPast = cf && allYms.some(y => y > ym && cfByYm.has(y)); const keepStamped = isPast && !CL.applyMaster;
   let baseFix;
   if (!cf) baseFix = master;
@@ -2661,73 +3021,100 @@ function closeItems() {
     for (const m of master) { const st = stamped.find(i => i.recId === m.recId); if (st && Number(st.amount) !== m.amount) changes.push({ recId: m.recId, name: m.name, from: Number(st.amount) || 0, to: m.amount }); else if (!st) changes.push({ recId: m.recId, name: m.name, from: null, to: m.amount }); }
     for (const st of stamped) if (st.recId && !master.some(m => m.recId === st.recId)) changes.push({ recId: st.recId, name: st.name, from: Number(st.amount) || 0, to: null });
   }
-  const fix = baseFix.map(i => ({ ...i, amount: CL.overrides.fixed.has(i.recId) ? CL.overrides.fixed.get(i.recId) : (Number(i.amount) || 0) }));
+  const fix = baseFix.map(i => {
+    const key = i.recId || i.name;
+    return { ...i, amount: CL.overrides.fixed.has(key) ? CL.overrides.fixed.get(key) : (Number(i.amount) || 0) };
+  });
   return { fix, changes, keepStamped };
 }
-function closeRenderStep2() {
+function closeComputeStep2() {
   const ym = CL.ym; const { fix, changes, keepStamped } = closeItems();
   const incomeSum = (Number(CL.salary) || 0) + (Number(CL.extra) || 0);
   const fixedSum = fix.reduce((s, i) => s + i.amount, 0);
   const saving = CL.rows.filter(r => r.a.trackPerformance).reduce((s, r) => { const c = rowCalc(r); return s + (c && !c.isStart ? c.depKrw : 0); }, 0);
+  const mortRaw = closeMortRepaidPreview();
+  const mortRepaid = CL.excludeMortPrincipal !== false ? mortRaw : 0;
+  const cashAdj = Number(CL.cashAdj) || 0;
   const cashNow = CL.preview?.cash ?? null, cashPrev = CL.cashPrev;
   const delta = cashNow != null && cashPrev != null ? cashNow - cashPrev : null;
-  const variable = delta != null ? incomeSum - fixedSum - saving - delta : null;
+  const variable = delta != null ? incomeSum - fixedSum - saving - mortRepaid - cashAdj - delta : null;
   const ev = eventSpend(ym);
-  CL.calc = { fix, incomeSum, fixedSum, saving, cashNow, cashPrev, delta, variable, ev };
-  const line = (n, s, a, cls = '', ex = '') => `<div class="cf-line ${ex}"><span class="n">${n}${s ? `<small>${s}</small>` : ''}</span><span class="a ${cls}">${a}</span></div>`;
-  let html = `<div class="cf-line h"><span class="n">들어온 돈 <span class="badge">직접 입력</span></span><span class="a pos">${fmtSigned(incomeSum)}</span></div>
+  CL.calc = { fix, incomeSum, fixedSum, saving, mortRaw, mortRepaid, cashAdj, cashNow, cashPrev, delta, variable, ev };
+  return { ...CL.calc, changes, keepStamped };
+}
+function closeUpdateStep2Calc() {
+  if (!CL) return;
+  const c = closeComputeStep2();
+  const $inc = $('cl-s2-inc'); if ($inc) $inc.textContent = fmtSigned(c.incomeSum);
+  const $fix = $('cl-s2-fix'); if ($fix) $fix.textContent = fmtOut(c.fixedSum);
+  const $var = $('cl-s2-var'); if ($var) { $var.textContent = c.variable != null ? fmtNum(c.variable) : '—'; $var.className = 'a ' + (c.variable != null && c.variable < 0 ? 'pos' : 'neg'); }
+  const ym = CL.ym, p = cashflowFor(prevYm(ym)); let warn = '';
+  if (c.delta == null) warn = `<div class="cl-warn"><b>${c.cashNow == null ? '현금성 계좌 잔고가 없습니다' : '첫 마감월 안내'}</b>${c.cashNow == null ? '설정 › 계좌에서 입출금 계좌의 "현금흐름에 포함"을 켜고 잔고를 넣어주세요.' : `전월(${ymLabel(prevYm(ym))}) 잔고가 없어 이번 달은 기준으로 저장되고, 다음 달부터 변동 지출이 계산됩니다.`}</div>`;
+  else if (!c.incomeSum) warn = `<div class="cl-warn"><b>수입이 비어 있어요</b>급여(와 기타)를 입력해야 변동 지출이 맞게 계산됩니다. 정말 수입이 없었다면 0으로 두세요.</div>`;
+  else if (c.variable != null && c.variable < 0) warn = `<div class="cl-warn danger"><b>변동 지출이 음수입니다</b>예금 만기 해지 등 큰 유입이 있었다면 위 "자금이동 보정"에 음수로 넣거나 ‹ 뒤로 가서 잔고를 확인하세요.</div>`;
+  else if (c.variable != null && p.closed && p.variable > 0) { const r = c.variable / p.variable - 1; if (Math.abs(r) >= 0.2) { const rEx = (p.variable - p.ev) > 0 ? (c.variable - c.ev) / (p.variable - p.ev) - 1 : null; warn = `<div class="cl-warn"><b>전월보다 변동 지출이 ${Math.abs(Math.round(r * 100))}% ${r > 0 ? '큽니다' : '작습니다'}</b>${rEx != null ? `이벤트를 빼면 ${rEx > 0 ? '+' : ''}${Math.round(rEx * 100)}%. ` : ''}잔고를 잘못 넣었다면 ‹ 뒤로.</div>`; } }
+  $('close-warn').innerHTML = warn;
+  $('close-left').textContent = c.delta != null ? fmtSigned(c.delta) : '—';
+  $('close-left').className = c.delta != null ? (c.delta >= 0 ? 'pos' : 'neg') : '';
+}
+function closeRenderStep2() {
+  const ym = CL.ym;
+  const { fix, changes, keepStamped, incomeSum, fixedSum, saving, mortRaw, cashNow, cashPrev, delta, variable, ev } = closeComputeStep2();
+  const line = (n, s, a, cls = '', ex = '', valId = '') => `<div class="cf-line ${ex}"><span class="n">${n}${s ? `<small>${s}</small>` : ''}</span><span class="a ${cls}"${valId ? ` id="${valId}"` : ''}>${a}</span></div>`;
+  let html = `<div class="cf-line h"><span class="n">들어온 돈 <span class="badge">직접 입력</span></span><span class="a pos" id="cl-s2-inc">${fmtSigned(incomeSum)}</span></div>
   <div class="cl-row"><div class="n">급여<small>${CL.incomePrefilled && CL.salary != null ? `전월 ${fmtNum(CL.salary)} 기본 채움` : '이번 달 실수령'}</small></div>${wrapIn('KRW', `<input class="cl-in" id="cl-salary" inputmode="numeric" placeholder="급여" value="${CL.salary != null ? fmtNum(CL.salary) : ''}">`)}</div>
   <div class="cl-row"><div class="n">기타<small>상여 · 환급 · 부업 등 (없으면 비움)</small></div>${wrapIn('KRW', `<input class="cl-in" id="cl-extra" inputmode="numeric" placeholder="0" value="${CL.extra ? fmtNum(CL.extra) : ''}">`)}</div>`;
   if (changes.length) { const list = changes.map(c => `${escapeHtml(c.name)} ${c.from == null ? `추가 ${fmtNum(c.to)}` : c.to == null ? `삭제 (${fmtNum(c.from)})` : `${fmtNum(c.from)} → ${fmtNum(c.to)}`}`).join(' · ');
     html += keepStamped
       ? `<div class="cl-warn"><b>정기 지출이 마감 이후 바뀌었어요</b>${list}<br><span class="dim">과거 달이라 박제값을 유지합니다.</span> <button class="btn-s" id="btn-apply-master" style="height:26px;margin-left:6px;">이 달에 반영</button></div>`
       : `<div class="cl-warn"><b>정기 지출 변경 반영</b>${list}<br><span class="dim">이 달만 예전 금액으로 두려면 고정 지출 › 이번 달만 에서 수정</span></div>`; }
-  html += `<div class="cf-line tap" data-ov="fixed"><span class="n">고정 지출 <span class="badge auto">정기 ${fix.length}건</span><small>${fix.map(i => `${escapeHtml(i.name)}${i.kind === 'event' ? `(${monthOf(ym)}월)` : ''}`).join(' · ') || '정기 지출 없음'}</small></span><span class="a neg">${fmtOut(fixedSum)}</span><span class="chev">›</span></div>`;
+  html += `<div class="cf-line tap" data-ov="fixed"><span class="n">고정 지출 <span class="badge auto">정기 ${fix.length}건</span><small>${fix.map(i => `${escapeHtml(i.name)}${i.kind === 'event' ? `(${monthOf(ym)}월)` : ''}`).join(' · ') || '정기 지출 없음'}</small></span><span class="a neg" id="cl-s2-fix">${fmtOut(fixedSum)}</span><span class="chev">›</span></div>`;
   html += line(`저축·투자로 이동 <span class="badge auto">결산</span>`, '추적 자산 입출금 합 · 회수가 크면 +', fmtOut(saving), saving < 0 ? 'pos' : 'neg');
+  if (mortRaw > 0) {
+    html += `<div class="cf-line"><span class="n"><label class="chk-inline" style="color:var(--text);font-size:var(--fs-md);"><input type="checkbox" id="cl-mort-chk"${CL.excludeMortPrincipal !== false ? ' checked' : ''}><span>주담대 원금 상환 제외 <span class="badge">자동 감지</span></span></label><small>전월 대비 주담대 감소분 — 소비가 아닌 자산 이동으로 처리</small></span><span class="a dim">${fmtOut(mortRaw)}</span></div>`;
+  }
+  html += `<div class="cl-row"><div class="n">자금이동 보정 <span class="badge">선택</span><small>비추적 예적금·대출상환(+) · 예금만기 유입(−)</small></div>${wrapIn('KRW', `<input class="cl-in" id="cl-adj" inputmode="numeric" placeholder="0" value="${CL.cashAdj ? fmtNum(CL.cashAdj) : ''}">`)}<button type="button" tabindex="-1" class="cl-sign${CL.cashAdj < 0 ? ' on' : ''}" id="cl-adj-sign" title="부호 전환">±</button></div>`;
   html += line('현금성 잔고 변화', cashNow != null && cashPrev != null ? `${fmtNum(cashNow)} − ${fmtNum(cashPrev)}` : cashNow == null ? '현금성 계좌 잔고 없음' : `전월(${ymLabel(prevYm(ym))}) 잔고 없음`, delta != null ? fmtSigned(delta) : '—', delta != null ? (delta >= 0 ? 'pos' : 'neg') : '');
-  html += line(`→ 변동 지출 <span class="badge auto">역산</span>`, ev ? `이벤트 ${fmtNum(ev)} · 고정 차액 포함` : '고정 차액 포함', variable != null ? fmtNum(variable) : '—', 'neg', 'tot');
+  html += line(`→ 변동 지출 <span class="badge auto">역산</span>`, ev ? `이벤트 ${fmtNum(ev)} · 고정 차액 포함` : '고정 차액 포함', variable != null ? fmtNum(variable) : '—', variable != null && variable < 0 ? 'pos' : 'neg', 'tot', 'cl-s2-var');
   $('close-summary').innerHTML = html;
   $('close-summary').querySelectorAll('[data-ov]').forEach(el => el.addEventListener('click', () => closeOpenOverride(el.dataset.ov)));
   const $am = $('btn-apply-master'); if ($am) $am.onclick = () => { CL.applyMaster = true; CL.overrides.fixed.clear(); closeSaveDraft(); closeRenderStep2(); showToast('정기 지출 현재값을 이 달에 반영했어요 — 저장해야 확정'); };
-  let incTimer = null;
-  const onInc = (id, key) => $(id).addEventListener('input', e => { fmtLive(e.target); CL[key] = parseNum(e.target.value); CL.incomePrefilled = false; closeSaveDraft(); clearTimeout(incTimer); incTimer = setTimeout(() => { const focusId = document.activeElement?.id; closeRenderStep2(); const el = focusId ? $(focusId) : null; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 700); });
+  const onInc = (id, key) => $(id).addEventListener('input', e => { fmtLive(e.target, 'KRW', false); CL[key] = parseNum(e.target.value); CL.incomePrefilled = false; closeSaveDraft(); closeUpdateStep2Calc(); });
   onInc('cl-salary', 'salary'); onInc('cl-extra', 'extra');
-  // 경고
-  const p = cashflowFor(prevYm(ym)); let warn = '';
-  if (!incomeSum) warn = `<div class="cl-warn"><b>수입이 비어 있어요</b>급여(와 기타)를 입력해야 변동 지출이 맞게 계산됩니다. 정말 수입이 없었다면 0으로 두세요.</div>`;
-  else if (variable != null && variable < 0) warn = `<div class="cl-warn danger"><b>변동 지출이 음수입니다</b>수입이 빠졌거나 잔고를 잘못 넣었을 수 있어요. ‹ 뒤로 가서 확인하세요.</div>`;
-  else if (variable != null && p.closed && p.variable > 0) { const r = variable / p.variable - 1; if (Math.abs(r) >= 0.2) { const rEx = (p.variable - p.ev) > 0 ? (variable - ev) / (p.variable - p.ev) - 1 : null; warn = `<div class="cl-warn"><b>전월보다 변동 지출이 ${Math.abs(Math.round(r * 100))}% ${r > 0 ? '큽니다' : '작습니다'}</b>${rEx != null ? `이벤트를 빼면 ${rEx > 0 ? '+' : ''}${Math.round(rEx * 100)}%. ` : ''}잔고를 잘못 넣었다면 ‹ 뒤로.</div>`; } }
-  else if (delta == null) warn = `<div class="cl-warn"><b>변동 지출을 계산할 수 없습니다</b>${cashNow == null ? '현금성 계좌(설정 › 계좌 "현금흐름에 포함")에 잔고를 넣어주세요.' : `전월(${ymLabel(prevYm(ym))}) 마감이 없습니다. 이번 달은 잔고만 저장되고, 다음 달부터 계산됩니다.`}</div>`;
-  $('close-warn').innerHTML = warn;
+  const $mc = $('cl-mort-chk'); if ($mc) $mc.addEventListener('change', () => { CL.excludeMortPrincipal = $mc.checked; closeSaveDraft(); closeUpdateStep2Calc(); });
+  const $adj = $('cl-adj');
+  if ($adj) $adj.addEventListener('input', e => { fmtLive(e.target, 'KRW', true); CL.cashAdj = parseNum(e.target.value) || 0; $('cl-adj-sign').classList.toggle('on', e.target.value.trim().startsWith('-')); closeSaveDraft(); closeUpdateStep2Calc(); });
+  const $as = $('cl-adj-sign');
+  if ($as) { $as.addEventListener('pointerdown', e => e.preventDefault()); $as.addEventListener('click', () => { const v = $adj.value.trim(); $adj.value = v.startsWith('-') ? v.slice(1) : '-' + v; $adj.dispatchEvent(new Event('input')); }); }
   $('close-override').style.display = 'none';
-  $('close-left').textContent = delta != null ? fmtSigned(delta) : '—'; $('close-left').className = delta != null ? (delta >= 0 ? 'pos' : 'neg') : '';
+  closeUpdateStep2Calc();
 }
 function closeOpenOverride(kind) {
   const { fix } = closeItems(); const list = fix;
   const $o = $('close-override'); $o.style.display = '';
   let html = `<div class="card"><div class="card-head" style="font-size:var(--fs-md);">이번 달만 수정 <small>고정 지출 · 정기 마스터는 바뀌지 않음</small></div>`;
-  html += list.map(i => `<div class="cl-row"><div class="n">${escapeHtml(i.name)}${i.kind === 'event' ? ' <span class="badge">경조사</span>' : ''}<small>기준 ${fmtNum(recurring.find(r => r.id === i.recId)?.amount ?? i.amount)}${i.amount === 0 ? ' · 이번 달 0 (제외)' : ''}</small></div>${wrapIn('KRW', `<input class="cl-in" data-ovr="${kind}:${escapeHtml(i.recId || i.name)}" inputmode="numeric" value="${fmtNum(i.amount)}">`)}</div>`).join('');
-  html += `<div style="display:flex; justify-content:flex-end; margin-top:10px;"><button class="btn-s" id="btn-ovr-done">적용</button></div></div>`;
+  html += list.map(i => `<div class="cl-row"><div class="n">${escapeHtml(i.name)}${i.kind === 'event' ? ' <span class="badge">경조사</span>' : ''}<small>기준 ${fmtNum(recurring.find(r => r.id === i.recId)?.amount ?? i.amount)}${i.amount === 0 ? ' · 이번 달 0 (제외)' : ''}</small></div>${wrapIn('KRW', `<input class="cl-in" data-ovr="${escapeHtml(i.recId || i.name)}" inputmode="numeric" value="${fmtNum(i.amount)}">`)}</div>`).join('');
+  html += `<div style="display:flex; justify-content:flex-end; margin-top:10px;"><button class="btn-s" id="btn-ovr-done">접기</button></div></div>`;
   $o.innerHTML = html;
   $o.querySelectorAll('[data-ovr]').forEach(el => el.addEventListener('input', () => {
-    fmtLive(el); const v = parseNum(el.value); const key = el.dataset.ovr;
-    const id = key.split(':')[1]; CL.overrides.fixed.set(id, v || 0); closeSaveDraft();
+    fmtLive(el, 'KRW', false); const v = parseNum(el.value); const id = el.dataset.ovr;
+    CL.overrides.fixed.set(id, v || 0); closeSaveDraft(); closeUpdateStep2Calc();
   }));
-  $('btn-ovr-done').onclick = () => closeRenderStep2();
+  $('btn-ovr-done').onclick = () => { $o.style.display = 'none'; };
   $o.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 async function closeSaveStep2() {
-  if (!CL || !CL.calc || !currentUid) return;
-  const { fix, incomeSum, fixedSum, saving, cashNow, cashPrev, delta, variable, ev } = CL.calc;
+  if (!CL || !currentUid) return;
+  const { fix, incomeSum, fixedSum, saving, mortRepaid, cashAdj, cashNow, cashPrev, delta, variable, ev } = closeComputeStep2();
   const data = sanitize({ ym: CL.ym, income: [], salary: Number(CL.salary) || 0, extraIncome: Number(CL.extra) || 0,
-    fixed: fix.map(i => sanitize({ recId: i.recId || null, name: i.name, amount: i.amount, kind: i.kind || 'fixed' })),
-    incomeSum, fixedSum, saving, cashNow, cashPrev, delta, variable, eventSpend: ev,
+    fixed: fix.map(i => sanitize({ recId: i.recId || null, name: i.name, amount: i.amount, kind: i.kind || 'fixed', category: itemCategory(i) })),
+    incomeSum, fixedSum, saving, mortRepaid, excludeMortPrincipal: CL.excludeMortPrincipal !== false, cashAdj,
+    cashNow, cashPrev, delta, variable, eventSpend: ev,
     closedAt: CL.cf?.closedAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(), appVersion: APP_VERSION });
   await setDoc(P.cf(CL.ym), data);
 }
 
-/* 체인 재계산 (v0.7-4 로직 유지) */
-/* 1회 마이그레이션: 추적 doc에 deposited/withdrawn 없으면 계좌별 체인 재계산으로 채움 (세션당 한 번) */
+/* 체인 재계산 (v2.1: 시작월 삭제·소급 삽입 시 all[0]만 isStart:true 자동 정규화) */
 let _depWdMigrated = false;
 async function migrateDepWd() {
   if (_depWdMigrated || !currentUid) return;
@@ -2740,23 +3127,32 @@ async function recalculateChain(accountId, startFromYm) {
   const snap = await getDocs(query(P.monthly(), where('accountId', '==', accountId)));
   const all = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => String(a.ym).localeCompare(String(b.ym)));
   if (!all.length) return 0;
-  let startIdx = startFromYm ? all.findIndex(d => d.ym === startFromYm) : -1; if (startIdx < 0) startIdx = 0;
-  const batch = writeBatch(db); let prev = all[startIdx]; let writes = 0;
-  if (prev.isStart && prev.deposited == null) { const dep = Math.max(Number(prev.principal) || 0, 0); const rate = dep > 0 ? (Number(prev.cumReturn) || 0) / dep : 0; batch.update(P.monthlyDoc(prev.ym, accountId), { deposited: dep, withdrawn: 0, cumReturnRate: rate, updatedAt: serverTimestamp() }); writes++; prev = { ...prev, deposited: dep, withdrawn: 0 }; }
-  for (let i = startIdx + 1; i < all.length; i++) {
+  const batch = writeBatch(db); let writes = 0;
+  // all[0]은 항상 시작월로 정규화
+  let prev = { ...all[0] };
+  {
+    const balKrw = Number(prev.balanceKrw) || 0;
+    const prn = prev.isStart && prev.principal != null ? Number(prev.principal) : balKrw;
+    const dep = prev.isStart && prev.deposited != null ? Number(prev.deposited) : Math.max(prn, 0);
+    const cumReturn = balKrw - prn;
+    const rate = dep > 0 ? cumReturn / dep : 0;
+    if (!prev.isStart || prev.deposited == null || Number(prev.monthlyReturn) !== 0 || Math.abs((Number(prev.cumReturnRate) || 0) - rate) >= 1e-9) {
+      batch.update(P.monthlyDoc(prev.ym, accountId), { isStart: true, deposit: null, depositKrw: null, principal: prn, deposited: dep, withdrawn: 0, monthlyReturn: 0, cumReturn, cumReturnRate: rate, updatedAt: serverTimestamp() });
+      writes++;
+      prev = { ...prev, isStart: true, deposit: null, depositKrw: null, principal: prn, deposited: dep, withdrawn: 0, monthlyReturn: 0, cumReturn, cumReturnRate: rate };
+    }
+  }
+  for (let i = 1; i < all.length; i++) {
     const cur = all[i];
-    if (cur.isStart) {   // 시작월: deposited/withdrawn 없으면 채움
-      if (cur.deposited == null) { const dep = Math.max(Number(cur.principal) || 0, 0); const rate = dep > 0 ? (Number(cur.cumReturn) || 0) / dep : 0; batch.update(P.monthlyDoc(cur.ym, accountId), { deposited: dep, withdrawn: 0, cumReturnRate: rate, updatedAt: serverTimestamp() }); writes++; cur.deposited = dep; cur.withdrawn = 0; }
-      prev = cur; continue; }
     const balKrw = Number(cur.balanceKrw) || 0, depKrw = Number(cur.depositKrw) || 0, depNative = Number(cur.deposit) || 0;
     const prevBal = Number(prev.balanceKrw) || 0, prevPrn = Number(prev.principal) || 0;
     const prevPrnN = prev.principalNative != null ? Number(prev.principalNative) : (cur.currency && cur.currency !== 'KRW' && prev.fxRate ? prevPrn / Number(prev.fxRate) : prevPrn);
     const principal = prevPrn + depKrw; const principalNative = (cur.currency && cur.currency !== 'KRW') ? prevPrnN + depNative : principal;
     const deposited = (prev.deposited != null ? Number(prev.deposited) : Math.max(prevPrn, 0)) + Math.max(depKrw, 0); const withdrawn = (Number(prev.withdrawn) || 0) + Math.max(-depKrw, 0);
     const monthlyReturn = balKrw - prevBal - depKrw; const cumReturn = balKrw - principal; const cumReturnRate = deposited > 0 ? cumReturn / deposited : 0;
-    if (Number(cur.principal) === principal && Number(cur.principalNative) === principalNative && Number(cur.deposited) === deposited && Number(cur.withdrawn) === withdrawn && Number(cur.monthlyReturn) === monthlyReturn && Number(cur.cumReturn) === cumReturn && Math.abs((Number(cur.cumReturnRate) || 0) - cumReturnRate) < 1e-9) { prev = cur; continue; }
-    batch.update(P.monthlyDoc(cur.ym, accountId), { principal, principalNative, deposited, withdrawn, monthlyReturn, cumReturn, cumReturnRate, updatedAt: serverTimestamp() }); writes++;
-    prev = { ...cur, principal, principalNative, deposited, withdrawn, monthlyReturn, cumReturn, cumReturnRate };
+    if (!cur.isStart && Number(cur.principal) === principal && Number(cur.principalNative) === principalNative && Number(cur.deposited) === deposited && Number(cur.withdrawn) === withdrawn && Number(cur.monthlyReturn) === monthlyReturn && Number(cur.cumReturn) === cumReturn && Math.abs((Number(cur.cumReturnRate) || 0) - cumReturnRate) < 1e-9) { prev = cur; continue; }
+    batch.update(P.monthlyDoc(cur.ym, accountId), { isStart: false, principal, principalNative, deposited, withdrawn, monthlyReturn, cumReturn, cumReturnRate, updatedAt: serverTimestamp() }); writes++;
+    prev = { ...cur, isStart: false, principal, principalNative, deposited, withdrawn, monthlyReturn, cumReturn, cumReturnRate };
   }
   if (writes) await batch.commit();
   return writes;
@@ -2782,7 +3178,7 @@ $('btn-tag-save').addEventListener('click', async () => {
   const data = sanitize({ name, startDate: start, endDate: null, budget: budget || null, color: tagColor, archived: false, updatedAt: serverTimestamp() });
   try {
     if (editingTagId) { await updateDoc(P.tag(editingTagId), data); showToast('이벤트가 수정되었습니다'); }
-    else { data.createdAt = serverTimestamp(); const ref = await addDoc(P.tags(), data); showToast('이벤트가 만들어졌습니다'); if (start) { currentMonth = start.slice(0, 7); } closeOv('ov-tag'); go('cashflow', 'events'); setTimeout(() => openSpendModal(null, ref.id), 250); return; }
+    else { data.createdAt = serverTimestamp(); const ref = await addDoc(P.tags(), data); if (!tags.some(t => t.id === ref.id)) tags.push({ id: ref.id, ...data }); showToast('이벤트가 만들어졌습니다'); if (start) { currentMonth = start.slice(0, 7); } closeOv('ov-tag'); go('cashflow', 'events'); openSpendModal(null, ref.id); return; }
     closeOv('ov-tag');
   } catch (e) { console.error(e); showToast('저장 실패: ' + (e.message || e.code)); }
 });
@@ -2800,23 +3196,33 @@ function openSpendModal(txId, tagId) {
   $('spend-tag').value = t?.tagId || tagId || live[0].id;
   $('spend-title').textContent = t ? '지출 수정' : '지출 기록';
   $('spend-amount').value = t ? fmtNum(t.amount) : ''; $('spend-memo').value = t?.memo || '';
-  $('spend-date').value = t?.date || (currentMonth === currentYm() ? todayIso() : `${currentMonth}-01`);
+  $('spend-date').value = t?.date || lastSpendDate || (currentMonth === currentYm() ? todayIso() : `${currentMonth}-01`);
   $('btn-spend-delete').style.display = t ? '' : 'none';
+  $('btn-spend-save-next').style.display = t ? 'none' : '';
   openOv('ov-spend'); setTimeout(() => $('spend-amount').focus(), 50);
 }
-$('spend-amount').addEventListener('input', e => { const v = parseNum(e.target.value); e.target.value = v != null ? fmtNum(v) : ''; });
-$('tag-budget').addEventListener('input', e => { const v = parseNum(e.target.value); e.target.value = v != null ? fmtNum(v) : ''; });
-$('rec-amount').addEventListener('input', e => { const v = parseNum(e.target.value); e.target.value = v != null ? fmtNum(v) : ''; });
-$('btn-spend-save').addEventListener('click', async () => {
+$('spend-amount').addEventListener('input', e => fmtLive(e.target, 'KRW', false));
+$('tag-budget').addEventListener('input', e => fmtLive(e.target, 'KRW', false));
+$('rec-amount').addEventListener('input', e => fmtLive(e.target, 'KRW', false));
+async function saveSpend(keepOpen) {
   const amount = parseNum($('spend-amount').value); const date = $('spend-date').value; const tagId = $('spend-tag').value;
   if (!amount || amount <= 0) { showToast('금액을 입력하세요'); return; } if (!date) { showToast('날짜를 입력하세요'); return; } if (!tagId) { showToast('이벤트를 선택하세요'); return; }
+  lastSpendDate = date;
   const data = sanitize({ date, ym: date.slice(0, 7), amount: Math.round(amount), memo: $('spend-memo').value.trim() || null, tagId, kind: 'eventSpend', flow: 'variable', updatedAt: serverTimestamp() });
   try {
     if (editingSpendId) { await updateDoc(P.tx(editingSpendId), data); showToast('수정되었습니다'); }
-    else { data.createdAt = serverTimestamp(); await addDoc(P.txs(), data); showToast('기록되었습니다'); }
-    closeOv('ov-spend'); if (currentMonth !== data.ym) { currentMonth = data.ym; renderAll(); }
+    else { data.createdAt = serverTimestamp(); await addDoc(P.txs(), data); showToast(keepOpen ? '기록됨 — 이어서 입력' : '기록되었습니다'); }
+    if (keepOpen) {
+      $('spend-amount').value = ''; $('spend-memo').value = ''; $('spend-amount').focus();
+    } else {
+      closeOv('ov-spend');
+      if (currentMonth !== data.ym) { currentMonth = data.ym; renderAll(); }
+    }
   } catch (e) { console.error(e); showToast('저장 실패: ' + (e.message || e.code)); }
-});
+}
+$('btn-spend-save').addEventListener('click', () => saveSpend(false));
+$('btn-spend-save-next').addEventListener('click', () => saveSpend(true));
+['spend-amount', 'spend-memo'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveSpend(false); }));
 $('btn-spend-delete').addEventListener('click', async () => { if (!editingSpendId) return; if (!await appConfirm('이 지출 기록을 삭제할까요?')) return; try { await deleteDoc(P.tx(editingSpendId)); closeOv('ov-spend'); showToast('삭제됨'); } catch (e) { showToast('삭제 실패'); } });
 
 /* ══════════════════════════════════════════════════════
@@ -2825,7 +3231,7 @@ $('btn-spend-delete').addEventListener('click', async () => { if (!editingSpendI
 function renderSettings() {
   // 계좌 + 부채
   const accs = liveAccounts(), liabs = liveLiabs();
-  const accRow = a => `<div class="set-row"><div class="n">${escapeHtml(a.name)} ${a.trackPerformance ? '<span class="badge trk">추적</span>' : ''}${isCashAcc(a) ? '<span class="badge auto">현금흐름</span>' : ''}${a.noRevalue ? '<span class="badge">재평가 안 함</span>' : ''}<small>${a.financeType === 'nonCurrent' ? '비유동' : '유동'} · ${escapeHtml(a.financeCategory || '—')}${a.currency && a.currency !== 'KRW' ? ' · ' + a.currency : ''}${a.trackPerformance && a.assetsCategory ? ' · ' + escapeHtml(a.assetsCategory) : ''}${a.trading ? ' · Trading' : ''}</small></div><div class="acts"><button data-acc-edit="${escapeHtml(a.id)}" title="편집">✎</button></div></div>`;
+  const accRow = a => `<div class="set-row"><div class="n">${escapeHtml(a.name)} ${a.trackPerformance ? '<span class="badge trk">추적</span>' : ''}${isCashAcc(a) ? '<span class="badge auto">현금흐름</span>' : ''}${a.noRevalue ? '<span class="badge">재평가 안 함</span>' : ''}<small>${a.financeType === 'nonCurrent' ? '비유동' : '유동'} · ${escapeHtml(a.financeCategory || '—')}${a.currency && a.currency !== 'KRW' ? ' · ' + escapeHtml(a.currency) : ''}${a.trackPerformance && a.assetsCategory ? ' · ' + escapeHtml(a.assetsCategory) : ''}${a.trading ? ' · Trading' : ''}</small></div><div class="acts"><button data-acc-edit="${escapeHtml(a.id)}" title="편집">✎</button></div></div>`;
   const liabRow = l => `<div class="set-row"><div class="n">${escapeHtml(l.name)} <span class="badge danger">부채</span>${l.mortgage ? '<span class="badge noncurrent">부동산 담보</span>' : ''}<small>${l.type === 'nonCurrent' ? '비유동' : '유동'}</small></div><div class="acts"><button data-liab-edit="${escapeHtml(l.id)}" title="편집">✎</button></div></div>`;
   $('set-accounts').innerHTML = (accs.map(accRow).join('') + liabs.map(liabRow).join('')) || `<div class="dim small" style="padding:8px 2px;">계좌가 없습니다. + 계좌로 추가하세요.</div>`;
   const trashA = accounts.filter(a => a.deletedAt), trashL = liabilities.filter(l => l.deletedAt);
@@ -2846,7 +3252,7 @@ function renderSettings() {
       rh += `<div class="fx-list" style="margin-bottom:4px;">` + gl.map(g => `<div class="fx-grp"><div class="fx-grp-h"><span>${escapeHtml(g.c)} <span class="muted">${g.l.length}</span></span><span>${fmtNum(g.sum)}</span></div>${g.l.map(r => recRow(r, false)).join('')}</div>`).join('') + `</div>`;
     } else rh += list.sort((a, b) => (a.month || 0) - (b.month || 0) || recAmount(b) - recAmount(a)).map(r => recRow(r, false)).join('');
   }
-  $('set-recurring').innerHTML = rh || `<div class="dim small" style="padding:8px 2px;">정기 항목이 없습니다. 급여·월세·보험 등을 등록하면 매달 자동 반영됩니다.</div>`;
+  $('set-recurring').innerHTML = rh || `<div class="dim small" style="padding:8px 2px;">정기 항목이 없습니다. 월세·관리비·보험·통신비 등을 등록하면 매달 자동 반영됩니다.</div>`;
   // 환율
   const fx = sharedSettings.fxRates || {};
   $('fx-rows').innerHTML = ['USD', 'USDT', 'JPY'].map(c => `<div class="fx-row"><span>${c}</span><input class="input" data-fx="${c}" inputmode="decimal" value="${fx[c] != null ? fx[c] : ''}" placeholder="—"></div>`).join('');
@@ -2868,8 +3274,19 @@ let editingAccountId = null;
 function rebuildFcat(ftype, sel) { const en = sharedSettings?.categoriesEnum || DEFAULT_ENUM; let opts = Array.isArray(en[ftype]) ? en[ftype].slice() : []; if (sel && !opts.includes(sel)) opts.push(sel); $('acc-fcat').innerHTML = opts.map(o => `<option value="${escapeHtml(o)}"${o === sel ? ' selected' : ''}>${escapeHtml(o)}</option>`).join(''); }
 function setTog(id, on) { $(id).classList.toggle('on', !!on); }
 const isOn = id => $(id).classList.contains('on');
+let accToggleTouched = false;
+function applyAccSmartDefaults() {
+  if (editingAccountId || accToggleTouched) return;
+  const cat = $('acc-fcat').value;
+  const isCash = CASH_DEFAULT_CATS.includes(cat);
+  const isFixed = cat === '부동산' || cat === '보증금';
+  setTog('acc-cf-toggle', isCash);
+  setTog('acc-norev-toggle', isFixed);
+  $('acc-revmonth-wrap').style.display = isFixed ? '' : 'none';
+  if (isCash && isOn('acc-track-toggle')) { setTog('acc-track-toggle', false); $('acc-track-fields').classList.add('disabled-block'); }
+}
 function openAccountModal(id) {
-  editingAccountId = id; const a = id ? accById(id) || {} : {}; const isEdit = !!id;
+  editingAccountId = id; accToggleTouched = false; const a = id ? accById(id) || {} : {}; const isEdit = !!id;
   $('acc-modal-title').textContent = isEdit ? '계좌 편집' : '계좌 추가'; $('btn-acc-delete').style.display = isEdit ? '' : 'none';
   $('acc-name').value = a.name || ''; $('acc-currency').value = a.currency || 'KRW'; $('acc-currency').disabled = isEdit; $('acc-currency-lock-hint').style.display = isEdit ? '' : 'none';
   $('acc-sort').value = a.sortOrder != null ? a.sortOrder : '';
@@ -2881,12 +3298,27 @@ function openAccountModal(id) {
   const n = isEdit ? monthlyAll.filter(d => d.accountId === id && d.trackPerformance).length : 0;
   $('acc-track-toggle').classList.toggle('locked', n > 0); $('acc-track-lock-hint').style.display = n > 0 ? '' : 'none';
   $('acc-track-lock-hint').textContent = n > 0 ? `결산 데이터 ${n}건 보존됨 — 추적을 끄려면 마감에서 그 계좌 잔고를 비워 삭제하세요` : '';
+  if (!isEdit) applyAccSmartDefaults();
   openOv('ov-account'); setTimeout(() => $('acc-name').focus(), 50);
 }
-document.querySelectorAll('input[name="acc-ftype"]').forEach(r => r.addEventListener('change', () => rebuildFcat(r.value, null)));
-$('acc-cf-toggle').addEventListener('click', () => setTog('acc-cf-toggle', !isOn('acc-cf-toggle')));
-$('acc-norev-toggle').addEventListener('click', () => { setTog('acc-norev-toggle', !isOn('acc-norev-toggle')); $('acc-revmonth-wrap').style.display = isOn('acc-norev-toggle') ? '' : 'none'; });
-$('acc-track-toggle').addEventListener('click', () => { const $t = $('acc-track-toggle'); if ($t.classList.contains('locked')) return; setTog('acc-track-toggle', !isOn('acc-track-toggle')); $('acc-track-fields').classList.toggle('disabled-block', !isOn('acc-track-toggle')); });
+document.querySelectorAll('input[name="acc-ftype"]').forEach(r => r.addEventListener('change', () => { rebuildFcat(r.value, null); applyAccSmartDefaults(); }));
+$('acc-fcat').addEventListener('change', applyAccSmartDefaults);
+$('acc-cf-toggle').addEventListener('click', () => {
+  accToggleTouched = true; const next = !isOn('acc-cf-toggle');
+  if (next && isOn('acc-track-toggle')) {
+    if ($('acc-track-toggle').classList.contains('locked')) { showToast('수익률 추적 계좌는 현금흐름에 동시 포함할 수 없습니다'); return; }
+    setTog('acc-track-toggle', false); $('acc-track-fields').classList.add('disabled-block');
+    showToast('이중 차감 방지를 위해 수익률 추적을 껐습니다');
+  }
+  setTog('acc-cf-toggle', next);
+});
+$('acc-norev-toggle').addEventListener('click', () => { accToggleTouched = true; setTog('acc-norev-toggle', !isOn('acc-norev-toggle')); $('acc-revmonth-wrap').style.display = isOn('acc-norev-toggle') ? '' : 'none'; });
+$('acc-track-toggle').addEventListener('click', () => {
+  const $t = $('acc-track-toggle'); if ($t.classList.contains('locked')) return;
+  accToggleTouched = true; const next = !isOn('acc-track-toggle');
+  if (next && isOn('acc-cf-toggle')) { setTog('acc-cf-toggle', false); showToast('이중 차감 방지를 위해 현금흐름 포함을 껐습니다'); }
+  setTog('acc-track-toggle', next); $('acc-track-fields').classList.toggle('disabled-block', !next);
+});
 $('btn-fcat-add').addEventListener('click', async () => {
   const ft = document.querySelector('input[name="acc-ftype"]:checked')?.value || 'current';
   const name = await appPrompt({ title: '종류 추가', label: `${ft === 'current' ? '유동' : '비유동'} 자산 종류`, hint: '예: 적금, 채권, 금' }); if (!name || !name.trim()) return;
@@ -2935,7 +3367,7 @@ function openRecModal(id) {
 function recKindChanged() { const k = document.querySelector('input[name="rec-kind"]:checked')?.value; $('rec-cat-wrap').style.display = k === 'event' ? 'none' : ''; if (k === 'event' && !$('rec-month').value) $('rec-month').value = String(monthOf(currentMonth)); $('rec-hint').textContent = k === 'event' ? '그 달 마감 때 고정 지출에 자동 포함됩니다. 적립은 기록하지 않습니다.' : '매달 마감 때 이 금액으로 자동 반영됩니다. 실제 결제액과의 차이는 변동 지출에 포함됩니다.'; }
 document.querySelectorAll('input[name="rec-kind"]').forEach(r => r.addEventListener('change', recKindChanged));
 /* 분류 select: 기본 분류 ∪ 사용 중 분류 + "새 분류 추가…" (iOS는 datalist 미지원이라 select로) */
-function recAllCats() { const hidden = new Set(sharedSettings.recCatsHidden || []); const cats = [...new Set([...REC_CATS.filter(c => !hidden.has(c)), ...recurring.filter(x => !x.deletedAt).map(x => x.category).filter(Boolean)])]; if (!cats.includes('기타')) cats.push('기타'); return cats; }
+function recAllCats() { const hidden = new Set(settings.recCatsHidden || []); const cats = [...new Set([...REC_CATS.filter(c => !hidden.has(c)), ...recurring.filter(x => !x.deletedAt).map(x => x.category).filter(Boolean)])]; if (!cats.includes('기타')) cats.push('기타'); return cats; }
 function recFillCats(sel) {
   const cats = recAllCats(); if (sel && !cats.includes(sel)) cats.push(sel);
   $('rec-cat').innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') + '<option value="__new__">＋ 새 분류 추가…</option>';
@@ -2956,7 +3388,7 @@ $('btn-rec-cat-delete').addEventListener('click', async () => {
   const targets = recurring.filter(x => x.category === c && !x.deletedAt);
   if (!await appConfirm(`"${c}" 분류를 삭제할까요?${targets.length ? `\n이 분류의 정기 항목 ${targets.length}개는 "기타"로 옮겨집니다.` : ''}\n지난 마감의 분류 소계는 그대로 보존됩니다.`)) return;
   try { const batch = writeBatch(db); for (const x of targets) batch.set(P.rec(x.id), { category: null, updatedAt: new Date().toISOString() }, { merge: true });
-    if (REC_CATS.includes(c)) { const hidden = [...new Set([...(sharedSettings.recCatsHidden || []), c])]; batch.set(P.settings(), { recCatsHidden: hidden }, { merge: true }); sharedSettings.recCatsHidden = hidden; }
+    if (REC_CATS.includes(c)) { const hidden = [...new Set([...(settings.recCatsHidden || []), c])]; batch.set(P.settings(), { recCatsHidden: hidden }, { merge: true }); settings.recCatsHidden = hidden; }
     await batch.commit(); targets.forEach(x => x.category = null); recFillCats('기타'); showToast(`분류 삭제${targets.length ? ` · ${targets.length}개 → 기타` : ''}`); } catch (e) { showToast('삭제 실패'); }
 });
 $('btn-add-rec').addEventListener('click', () => openRecModal(null));
@@ -2966,17 +3398,22 @@ $('btn-rec-save').addEventListener('click', async () => {
   const ex = editingRecId ? recurring.find(x => x.id === editingRecId) : null; const id = editingRecId || genId('rec');
   const catSel = $('rec-cat').value; const category = kind === 'event' ? null : ((catSel === '__new__' ? $('rec-cat-new').value : catSel).trim() || null);
   if (kind !== 'event' && catSel === '__new__' && !category) { showToast('새 분류 이름을 입력하세요'); $('rec-cat-new').focus(); return; }
-  if (category && (sharedSettings.recCatsHidden || []).includes(category)) { const hidden = sharedSettings.recCatsHidden.filter(x => x !== category); try { await setDoc(P.settings(), { recCatsHidden: hidden }, { merge: true }); sharedSettings.recCatsHidden = hidden; } catch (e) {} }   // 숨긴 기본 분류를 다시 쓰면 복구
+  if (category && (settings.recCatsHidden || []).includes(category)) { const hidden = settings.recCatsHidden.filter(x => x !== category); try { await setDoc(P.settings(), { recCatsHidden: hidden }, { merge: true }); settings.recCatsHidden = hidden; } catch (e) {} }   // 숨긴 기본 분류를 다시 쓰면 복구
   try { await setDoc(P.rec(id), sanitize({ id, kind, name, category, amount: Math.round(amount), month, sortOrder: ex?.sortOrder ?? (recurring.reduce((m, r) => Math.max(m, r.sortOrder || 0), 0) + 1), createdAt: ex?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(), v: 2 })); closeOv('ov-rec'); showToast(ex ? '저장되었습니다 — 다음 마감부터 적용' : '추가되었습니다 — 다음 마감부터 적용'); } catch (e) { showToast('저장 실패'); }
 });
 $('btn-rec-delete').addEventListener('click', async () => { if (!editingRecId) return; if (!await appConfirm('이 정기 항목을 삭제할까요?\n지난 달 마감은 그대로 보존되고, 다음 마감부터 빠집니다.')) return; try { await deleteDoc(P.rec(editingRecId)); closeOv('ov-rec'); showToast('삭제됨'); } catch (e) { showToast('삭제 실패'); } });
 
 /* 환율 */
+async function fetchJsonSafe(url, ms = 8000) {
+  const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), ms);
+  try { const r = await fetch(url, { signal: ctrl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(tid); }
+}
 async function fetchFxRates() {
   const out = {};
-  try { const r = await fetch('https://api.upbit.com/v1/ticker?markets=KRW-USDT'); const j = await r.json(); if (j?.[0]?.trade_price) out.USDT = Math.round(j[0].trade_price); } catch (e) { console.warn('[fx] upbit', e); }
-  try { const r = await fetch('https://open.er-api.com/v6/latest/USD'); const j = await r.json(); if (j?.rates?.KRW) { out.USD = Math.round(j.rates.KRW); if (j.rates.JPY) out.JPY = Math.round((j.rates.KRW / j.rates.JPY) * 100) / 100; } else throw new Error('no rates'); }
-  catch (e) { try { const r2 = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,JPY'); const j2 = await r2.json(); if (j2?.rates?.KRW) { out.USD = Math.round(j2.rates.KRW); if (j2.rates.JPY) out.JPY = Math.round((j2.rates.KRW / j2.rates.JPY) * 100) / 100; } } catch (e2) { console.warn('[fx] frankfurter', e2); } }
+  try { const j = await fetchJsonSafe('https://api.upbit.com/v1/ticker?markets=KRW-USDT'); if (j?.[0]?.trade_price > 0) out.USDT = Math.round(j[0].trade_price); } catch (e) { console.warn('[fx] upbit', e); }
+  try { const j = await fetchJsonSafe('https://open.er-api.com/v6/latest/USD'); if (j?.rates?.KRW > 0) { out.USD = Math.round(j.rates.KRW); if (j.rates.JPY > 0) out.JPY = Math.round((j.rates.KRW / j.rates.JPY) * 100) / 100; } else throw new Error('no rates'); }
+  catch (e) { try { const j2 = await fetchJsonSafe('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,JPY'); if (j2?.rates?.KRW > 0) { out.USD = Math.round(j2.rates.KRW); if (j2.rates.JPY > 0) out.JPY = Math.round((j2.rates.KRW / j2.rates.JPY) * 100) / 100; } } catch (e2) { console.warn('[fx] frankfurter', e2); } }
   return out;
 }
 async function autoUpdateFx(manual) {
@@ -2996,7 +3433,7 @@ $('btn-backup').addEventListener('click', async () => {
   try {
     const data = stripTs({ app: 'finance', version: APP_VERSION, exportedAt: new Date().toISOString(), uid: currentUid,
       shared: { accounts, settings: sharedSettings }, settings, liabilities, recurring, tags, transactions: await collectAll(P.txs()), monthly: monthlyAll, monthly_liab: liabAll, cashflow: cashflowAll });
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `finance-backup-${todayIso()}.json`; a.click(); URL.revokeObjectURL(a.href);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `finance-backup-${todayIso()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     await setDoc(P.settings(), { lastBackupAt: new Date().toISOString() }, { merge: true }); showToast('백업 파일을 내려받았습니다');
   } catch (e) { console.error(e); showToast('백업 실패'); }
 });
@@ -3017,7 +3454,7 @@ $('restore-file').addEventListener('change', async e => {
     (j.transactions || []).filter(t => t.tagId).forEach(t => t.id && push(P.tx(t.id), { ...t, ym: t.ym || String(t.date || '').slice(0, 7) }));
     (j.recurring || []).filter(r => isV2 ? true : r.amount != null).forEach(r => r.id && push(P.rec(r.id), isV2 ? r : { id: r.id, kind: 'fixed', name: r.name, amount: r.amount, month: null, sortOrder: r.sortOrder || 0, createdAt: r.createdAt || null, v: 2 }));
     (j.cashflow || []).forEach(c => c.ym && push(P.cf(c.ym), c));
-    if (j.settings) push(P.settings(), { runwayTarget: j.settings.runwayTarget ?? 6, runwayWarn: j.settings.runwayWarn ?? 2, liabV2MigratedAt: j.settings.liabV2MigratedAt ?? new Date().toISOString() });
+    if (j.settings) push(P.settings(), { runwayTarget: j.settings.runwayTarget ?? 6, runwayWarn: j.settings.runwayWarn ?? 2, liabV2MigratedAt: j.settings.liabV2MigratedAt ?? new Date().toISOString(), ...(Array.isArray(j.settings.recCatsHidden) ? { recCatsHidden: j.settings.recCatsHidden } : {}), ...(j.settings.lastBackupAt ? { lastBackupAt: j.settings.lastBackupAt } : {}) });
     for (let i = 0; i < ops.length; i += 400) { const b = writeBatch(db); ops.slice(i, i + 400).forEach(([ref, d]) => b.set(ref, d, { merge: true })); await b.commit(); }
     showToast(`복원 완료 — ${ops.length}개 도큐먼트`);
   } catch (err) { console.error(err); await appAlert('복원 실패: ' + (err.message || err)); }
@@ -3044,7 +3481,7 @@ function go(tab, sub) {
   document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${tab}`));
   document.querySelector('.global-month-bar').style.display = tab === 'settings' ? 'none' : '';
   document.querySelector('.tab-bar').style.display = tab === 'settings' ? 'none' : '';
-  $('btn-settings').textContent = tab === 'settings' ? '‹ 돌아가기' : '⚙ 설정';
+  $('btn-settings').textContent = tab === 'settings' ? '‹ 돌아가기' : '설정';
   if (sub && activeSub[tab] !== undefined) activeSub[tab] = sub;
   const pane = $(`tab-${tab}`); const bar = pane?.querySelector('.subtab-bar');
   if (bar) { const cur = activeSub[tab]; const prefix = { cashflow: 'cf', closing: 'cl', analysis: 'an' }[tab];
@@ -3063,43 +3500,55 @@ $('btn-cf-close').addEventListener('click', () => openCloseModal(currentMonth));
 $('btn-cl-close').addEventListener('click', () => openCloseModal(currentMonth));
 $('btn-cf-add-event').addEventListener('click', () => openTagModal(null));
 $('an-period').addEventListener('click', e => { const b = e.target.closest('.chip-btn'); if (!b) return; anPeriodN = Number(b.dataset.n); $('an-period').querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('active', x === b)); renderAnalysis(); });
-$('an-nw-exre').addEventListener('click', () => { anNwExRe = !anNwExRe; renderAnNw(); });
-$('an-nw-split').addEventListener('click', () => { anNwSplit = !anNwSplit; renderAnNw(); });
+$('an-nw-modes').addEventListener('click', e => { const b = e.target.closest('[data-nwmode]'); if (!b) return; anNwMode = b.dataset.nwmode; renderAnNw(); });
+$('an-nw-mort-chk').addEventListener('change', e => { anNwMortPay = e.target.checked; renderAnNw(); });
 $('an-tr-mode-amt').addEventListener('click', () => { anTrPct = false; renderAnTr(); });
 $('an-tr-mode-pct').addEventListener('click', () => { anTrPct = true; renderAnTr(); });
-/* 마감 모달 버튼 */
-$('btn-close-next').addEventListener('click', async () => {
-  if (!CL) return; const $b = $('btn-close-next'); $b.disabled = true; $b.textContent = '저장 중…';
-  try { const r = await closeSaveStep1(); showToast(`잔고 ${r.nSet}건 저장${r.nDel ? ` · ${r.nDel}건 삭제` : ''}${r.chained ? ` · 이후 ${r.chained}개월 재계산` : ''}`); CL.cashPrev = cashBal(prevYm(CL.ym)); $('close-draft-note').style.display = 'none'; closeSaveDraft(); closeRenderStep2(); showCloseStep(2); }
-  catch (e) { console.error(e); showToast('저장 실패: ' + (e.message || e.code)); }
-  finally { $b.disabled = false; $b.textContent = '다음 ›'; }
+/* 마감 모달 버튼 — Step 1→2는 메모리 미리보기만, Step 2 저장에서 일괄 원자 커밋 */
+$('btn-close-next').addEventListener('click', () => {
+  if (!CL) return;
+  closeUpdatePreview();
+  CL.cashPrev = cashBal(prevYm(CL.ym));
+  closeSaveDraft();
+  closeRenderStep2();
+  showCloseStep(2);
 });
-/* 마감 삭제: 그 달의 monthly · monthly_liab · cashflow 전부 삭제 → 추적 계좌 체인 재계산 (마스터·정기·태그는 유지) */
+/* 마감 삭제: 휴지통/삭제 계좌 포함 그 달의 monthly · monthly_liab · cashflow 전부 삭제 */
 $('btn-close-delete').addEventListener('click', async () => {
   if (!CL) return; const ym = CL.ym;
-  const nA = CL.rows.filter(r => r.ex).length, nL = CL.liabRows.filter(r => r.ex).length, hasCf = cfByYm.has(ym);
+  const monMap = monByYm.get(ym) || new Map();
+  const liabMap = liabByYm.get(ym) || new Map();
+  const nA = monMap.size, nL = liabMap.size, hasCf = cfByYm.has(ym);
   const later = allYms.filter(y => y > ym && monByYm.has(y)).length;
   const ok = await appConfirm(`${ymLabel(ym)} 마감을 삭제할까요?\n자산 ${nA}건 · 부채 ${nL}건${hasCf ? ' · 현금흐름' : ''}이 지워지고 되돌릴 수 없습니다.${later ? `\n이후 ${later}개월 결산은 남고, 추적 계좌 수익은 재계산됩니다.` : ''}`, { title: '마감 삭제' });
   if (!ok) return;
   const $b = $('btn-close-delete'); $b.disabled = true;
   try {
     const batch = writeBatch(db);
-    for (const r of CL.rows) if (r.ex) batch.delete(P.monthlyDoc(ym, r.a.id));
-    for (const r of CL.liabRows) if (r.ex) batch.delete(P.monLiabDoc(ym, r.l.id));
+    const trackIds = [];
+    for (const d of monMap.values()) { batch.delete(P.monthlyDoc(ym, d.accountId)); if (d.trackPerformance) trackIds.push(d.accountId); }
+    for (const d of liabMap.values()) batch.delete(P.monLiabDoc(ym, d.liabKey));
     if (hasCf) batch.delete(P.cf(ym));
     await batch.commit();
-    const trackIds = CL.rows.filter(r => r.ex && r.a.trackPerformance).map(r => r.a.id);
-    let chained = 0; for (const id of trackIds) if (hasLaterMonDoc(id, ym)) chained += await recalculateChain(id, null);
+    let chained = 0; for (const id of [...new Set(trackIds)]) if (hasLaterMonDoc(id, ym)) chained += await recalculateChain(id, null);
     closeClearDraft(ym); CL = null; closeOv('ov-close'); showToast(`${ymLabel(ym)} 마감 삭제됨${chained ? ` · 추적 ${chained}건 재계산` : ''}`);
   } catch (e) { console.error(e); showToast('삭제 실패'); }
   $b.disabled = false;
 });
-$('btn-close-back').addEventListener('click', () => { if (!CL) return; CL.rows.forEach(r => { r.ex = monDoc(CL.ym, r.a.id) || r.ex; }); showCloseStep(1); closeRenderRows(true); });
+$('btn-close-back').addEventListener('click', () => { if (!CL) return; showCloseStep(1); closeRenderRows(true); });
 $('btn-close-save').addEventListener('click', async () => {
-  if (!CL) return; const $b = $('btn-close-save'); $b.disabled = true;
-  try { await closeSaveStep2(); closeClearDraft(CL.ym); closeOv('ov-close'); showToast(`${ymLabel(CL.ym)} 마감 저장됨`); const ym = CL.ym; CL = null; if (currentMonth !== ym) { currentMonth = ym; } go(activeTab === 'settings' ? 'home' : activeTab); }
+  if (!CL) return; const $b = $('btn-close-save'); $b.disabled = true; $b.textContent = '저장 중…';
+  try {
+    const r = await closeSaveStep1();
+    await closeSaveStep2();
+    const ym = CL.ym;
+    closeClearDraft(ym); CL = null; closeOv('ov-close');
+    showToast(`${ymLabel(ym)} 마감 저장됨 (잔고 ${r.nSet}건${r.chained ? ` · ${r.chained}개월 재계산` : ''})`);
+    if (currentMonth !== ym) currentMonth = ym;
+    go(activeTab === 'settings' ? 'home' : activeTab);
+  }
   catch (e) { console.error(e); showToast('저장 실패: ' + (e.message || e.code)); }
-  finally { $b.disabled = false; }
+  finally { $b.disabled = false; $b.textContent = '마감 저장'; }
 });
 /* 전역 클릭 위임 */
 document.addEventListener('click', e => {
@@ -3139,16 +3588,24 @@ $('btn-google-login').addEventListener('click', async () => { try { await signIn
 $('btn-logout').addEventListener('click', async () => { if (!await appConfirm('로그아웃할까요?', { okLabel: '로그아웃' })) return; await signOut(auth); });
 onAuthStateChanged(auth, async user => {
   if (user) {
+    if (currentUid === user.uid && unsubs.length) return;
+    unsubs.splice(0).forEach(u => { try { u(); } catch (e) {} });
     currentUid = user.uid; $('user-email').textContent = user.email || '';
     try { await loadAll(); } catch (e) { console.error(e); showToast('초기 로드 실패: ' + (e.message || e.code)); }
     showApp(); go('home');
   } else {
     currentUid = null; unsubs.splice(0).forEach(u => { try { u(); } catch (e) {} });
-    accounts = []; monthlyAll = []; liabAll = []; cashflowAll = []; recurring = []; tags = []; txs = []; liabilities = []; rebuildIndex();
+    Object.values(charts).forEach(c => { try { c.destroy(); } catch (e) {} });
+    for (const k of Object.keys(charts)) delete charts[k];
+    accounts = []; monthlyAll = []; liabAll = []; cashflowAll = []; recurring = []; tags = []; txs = []; liabilities = [];
+    settings = {}; sharedSettings = { categoriesEnum: { current: [], nonCurrent: [] }, fxRates: {} };
+    ready = { acc: false, mon: false, liab: false, cf: false, rec: false };
+    _depWdMigrated = false; fxAutoTried = false; CL = null; fixedCollapsed = false;
+    rebuildIndex();
     showLogin();
   }
 });
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/tradingjournal/sw-finance.js').catch(err => console.warn('[sw] 등록 실패', err)); }); }
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/tradingjournal/sw.js').catch(err => console.warn('[sw] 등록 실패', err)); }); }
 </script>
 </body>
 </html>
