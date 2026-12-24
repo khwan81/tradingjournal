@@ -1134,6 +1134,17 @@ html, body { overflow-x: hidden; }
   font-family: var(--font); font-size: 16px; line-height: 1; cursor: pointer;
 }
 .cl-sign.on { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); background: var(--red-bg); }
+.cl-cur-seg {
+  flex: none; display: inline-flex; align-items: center; gap: 2px;
+  height: 36px; padding: 2px; border-radius: 8px;
+  background: var(--bg3); border: 1px solid var(--border2);
+}
+.cl-cur-seg button {
+  min-height: 0 !important; height: 100%; padding: 0 9px; border: none; border-radius: 6px;
+  background: transparent; color: var(--text3); font-family: var(--font);
+  font-size: var(--fs-xs) !important; font-weight: 500; cursor: pointer; line-height: 1;
+}
+.cl-cur-seg button.on { background: var(--bg2); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
 .cl-in::placeholder { color: var(--text3); }
 .cl-in.auto { border-style: dashed; color: var(--text2); }
 .cl-in[readonly] { color: var(--text3); }
@@ -1284,6 +1295,8 @@ html, body { overflow-x: hidden; }
   .cl-wrap { flex: 1 1 0; min-width: 0; }
   .cl-in, .cl-in.s, .cl-wrap .cl-in.s { flex: 1 1 0; width: auto; min-width: 0; }
   .cl-sign { min-height: 0; width: 44px; height: 40px; font-size: 18px !important; }
+  .cl-cur-seg { height: 40px; }
+  .cl-cur-seg button { padding: 0 10px; font-size: 13px !important; }
   .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%) translateY(-60px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
   .form-row.cols-2 { grid-template-columns: 1fr; }
@@ -2799,7 +2812,7 @@ function closeSaveDraft() {
   if (!CL || !currentUid) return;
   try {
     const d = { savedAt: new Date().toISOString(),
-      rows: CL.rows.map(r => ({ id: r.a.id, balance: r.balance, deposit: r.deposit, principal: r.principal, rate: r.rate })),
+      rows: CL.rows.map(r => ({ id: r.a.id, balance: r.balance, deposit: r.deposit, depMode: r.depMode, principal: r.principal, rate: r.rate })),
       liabs: CL.liabRows.map(r => ({ id: r.l.id, balance: r.balance })),
       salary: CL.salary, extra: CL.extra, incomePrefilled: CL.incomePrefilled, applyMaster: !!CL.applyMaster,
       excludeMortPrincipal: CL.excludeMortPrincipal !== false, cashAdj: CL.cashAdj || 0,
@@ -2814,8 +2827,8 @@ function closeApplyDraft(d) {
   if (!CL || !d) return false; let changed = false;
   const same = (a, b) => (a ?? null) === (b ?? null);
   for (const dr of d.rows || []) { const r = CL.rows.find(x => x.a.id === dr.id); if (!r) continue;
-    if (!same(r.balance, dr.balance) || !same(r.deposit, dr.deposit) || !same(r.principal, dr.principal)) changed = true;
-    r.balance = dr.balance ?? null; r.deposit = dr.deposit ?? null; r.principal = dr.principal ?? null; if (dr.rate) r.rate = dr.rate; if (r.balance != null) r.auto = false; }
+    if (!same(r.balance, dr.balance) || !same(r.deposit, dr.deposit) || !same(r.principal, dr.principal) || (dr.depMode && r.cur !== 'KRW' && r.depMode !== dr.depMode)) changed = true;
+    r.balance = dr.balance ?? null; r.deposit = dr.deposit ?? null; if (dr.depMode && r.cur !== 'KRW') r.depMode = dr.depMode; r.principal = dr.principal ?? null; if (dr.rate) r.rate = dr.rate; if (r.balance != null) r.auto = false; }
   for (const dl of d.liabs || []) { const r = CL.liabRows.find(x => x.l.id === dl.id); if (!r) continue; if (!same(r.balance, dl.balance)) { changed = true; r.auto = false; } r.balance = dl.balance ?? null; }
   if (d.salary !== undefined && !same(CL.salary, d.salary)) { CL.salary = d.salary; changed = true; }
   if (d.extra !== undefined && !same(CL.extra, d.extra)) { CL.extra = d.extra; changed = true; }
@@ -2843,7 +2856,18 @@ function openCloseModal(ym) {
     let balance = ex ? ex.balance : (a.noRevalue && pv ? pv.balance : null);
     const isStartRow = !pv || !!ex?.isStart;
     const prnPrefill = isStartRow && ex && ex.principal != null ? Number(ex.principal) : null;
-    return { a, ex, pv, cur, rate, balance, deposit: ex ? ex.deposit : null, principal: (prnPrefill != null && ex && Math.abs(prnPrefill - (Number(ex.balanceKrw) || 0)) > 0.5) ? prnPrefill : null, auto: !ex && a.noRevalue && pv != null,
+    let depMode = 'KRW';
+    if (cur !== 'KRW') {
+      if (ex) {
+        if (ex.depInputCur === 'KRW' || ex.depInputCur === 'NATIVE') depMode = ex.depInputCur;
+        else if (ex.deposit != null && ex.depositKrw != null && ex.fxRate && Math.abs(Math.round(Number(ex.deposit) * Number(ex.fxRate)) - Number(ex.depositKrw)) > 1) depMode = 'KRW';
+        else depMode = 'NATIVE';
+      } else {
+        depMode = 'KRW';
+      }
+    }
+    const deposit = ex ? (depMode === 'KRW' ? (ex.depositKrw ?? null) : (ex.deposit ?? null)) : null;
+    return { a, ex, pv, cur, rate, balance, deposit, depMode, principal: (prnPrefill != null && ex && Math.abs(prnPrefill - (Number(ex.balanceKrw) || 0)) > 0.5) ? prnPrefill : null, auto: !ex && a.noRevalue && pv != null,
       group: isCashAcc(a) ? 'cash' : a.trackPerformance ? 'track' : 'other' };
   });
   const liabRows = liveLiabs().map(l => {
@@ -2892,9 +2916,19 @@ function closeRowHtml(r, i) {
     ${wrapIn(r.cur, `<input class="cl-in ${r.auto ? 'auto' : ''}" data-bal="${i}" data-cur="${curEsc}" inputmode="${imode}" placeholder="${r.ex ? '비우면 삭제' : '0 또는 잔고'}" value="${r.balance != null ? fmtNative(r.balance, r.cur) : ''}">`)}</div>`;
   if (a.trackPerformance) {
     const isStartRow = !r.pv || !!r.ex?.isStart;
-    out += isStartRow
-      ? `<div class="cl-row sub"><div class="n">원금 <span class="badge">시작월</span> <span class="muted">지금까지 넣은 돈 · ${r.cur !== 'KRW' ? '원화로 입력 · ' : ''}비우면 잔고와 같음</span></div>${wrapIn('KRW', `<input class="cl-in" data-prn="${i}" data-cur="KRW" inputmode="numeric" placeholder="= 잔고 ${r.cur !== 'KRW' ? '(원화)' : ''}" value="${r.principal != null ? fmtNum(r.principal) : ''}">`)}</div>`
-      : `<div class="cl-row sub"><div class="n">입출금 <span class="muted">이번 달 넣은(+)·뺀(−) 돈 · 원금에 누적</span></div>${wrapIn(r.cur, `<input class="cl-in" data-dep="${i}" data-cur="${curEsc}" inputmode="${imode}" placeholder="0" value="${r.deposit ? fmtNative(r.deposit, r.cur) : ''}">`)}<button type="button" tabindex="-1" class="cl-sign${r.deposit < 0 ? ' on' : ''}" data-sign="${i}" title="입금(+) / 출금(−) 전환" aria-label="부호 전환">±</button></div>`;
+    if (isStartRow) {
+      out += `<div class="cl-row sub"><div class="n">원금 <span class="badge">시작월</span> <span class="muted">지금까지 넣은 돈 · ${r.cur !== 'KRW' ? '원화로 입력 · ' : ''}비우면 잔고와 같음</span></div>${wrapIn('KRW', `<input class="cl-in" data-prn="${i}" data-cur="KRW" inputmode="numeric" placeholder="= 잔고 ${r.cur !== 'KRW' ? '(원화)' : ''}" value="${r.principal != null ? fmtNum(r.principal) : ''}">`)}</div>`;
+    } else {
+      const depCur = r.depMode === 'KRW' ? 'KRW' : r.cur;
+      const depImode = (depCur === 'KRW' || depCur === 'JPY') ? 'numeric' : 'decimal';
+      const curSeg = fx
+        ? `<span class="cl-cur-seg" data-depcur="${i}"><button type="button" tabindex="-1" data-mode="KRW" class="${r.depMode === 'KRW' ? 'on' : ''}" title="실제 환전 원화로 입력">₩</button><button type="button" tabindex="-1" data-mode="NATIVE" class="${r.depMode === 'NATIVE' ? 'on' : ''}" title="${curEsc} 금액으로 입력">${escapeHtml(CUR_SIGN[r.cur] || r.cur)}</button></span>`
+        : '';
+      const depHint = fx
+        ? `<span class="muted" id="cl-dephint-${i}">${r.depMode === 'KRW' ? '실제 환전 원화(+)·회수(−) · 환차익 반영' : `${curEsc} 기준 · 월말 환율 환산`}</span>`
+        : `<span class="muted">이번 달 넣은(+)·뺀(−) 돈 · 원금에 누적</span>`;
+      out += `<div class="cl-row sub"><div class="n">입출금 ${depHint}</div>${curSeg}${wrapIn(depCur, `<input class="cl-in" data-dep="${i}" data-cur="${escapeHtml(depCur)}" inputmode="${depImode}" placeholder="0" value="${r.deposit ? fmtNative(r.deposit, depCur) : ''}">`)}<button type="button" tabindex="-1" class="cl-sign${r.deposit < 0 ? ' on' : ''}" data-sign="${i}" title="입금(+) / 출금(−) 전환" aria-label="부호 전환">±</button></div>`;
+    }
     out += `<div class="cl-calc" id="cl-calc-${i}"></div>`;
   }
   return out;
@@ -2958,6 +2992,36 @@ function closeRenderRows(full) {
       b.addEventListener('click', () => { const el = $r.querySelector(`[data-dep="${b.dataset.sign}"]`); if (!el) return; const v = el.value.trim();
         el.value = v.startsWith('-') ? v.slice(1) : '-' + v; el.dispatchEvent(new Event('input')); });
     });
+    $r.querySelectorAll('[data-depcur] button').forEach(btn => {
+      btn.addEventListener('pointerdown', e => e.preventDefault());
+      btn.addEventListener('click', () => {
+        const seg = btn.closest('[data-depcur]');
+        const i = +seg.dataset.depcur;
+        const r = CL.rows[i]; if (!r || r.cur === 'KRW') return;
+        const nextMode = btn.dataset.mode;
+        if (r.depMode === nextMode) return;
+        const prevVal = Number(r.deposit) || 0;
+        if (prevVal && r.rate > 0) {
+          r.deposit = nextMode === 'KRW'
+            ? Math.round(prevVal * r.rate)
+            : Math.round((prevVal / r.rate) * 100) / 100;
+        }
+        r.depMode = nextMode;
+        const depCur = nextMode === 'KRW' ? 'KRW' : r.cur;
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === nextMode));
+        const inp = $r.querySelector(`[data-dep="${i}"]`);
+        if (inp) {
+          inp.dataset.cur = depCur;
+          inp.inputMode = (depCur === 'KRW' || depCur === 'JPY') ? 'numeric' : 'decimal';
+          inp.value = r.deposit ? fmtNative(r.deposit, depCur) : '';
+          const icon = inp.closest('.cl-wrap')?.querySelector('i');
+          if (icon) icon.textContent = CUR_SIGN[depCur] || depCur;
+        }
+        const hint = $(`cl-dephint-${i}`);
+        if (hint) hint.textContent = nextMode === 'KRW' ? '실제 환전 원화(+)·회수(−) · 환차익 반영' : `${r.cur} 기준 · 월말 환율 환산`;
+        closeUpdatePreview(); closeSaveDraft();
+      });
+    });
     $r.querySelectorAll('[data-fxreset]').forEach(el => el.addEventListener('click', () => { const i = +el.dataset.fxreset; const r = CL.rows[i]; const now = fxRate(r.cur); if (!now) { showToast('현재 환율이 없습니다 — 설정에서 갱신'); return; } r.rate = now; $(`cl-rate-${i}`).textContent = fmtRate(now, r.cur); closeUpdatePreview(); closeSaveDraft(); showToast(`${r.cur} 환율 ${fmtRate(now, r.cur)} 적용`); }));
   }
   closeUpdatePreview();
@@ -2965,7 +3029,18 @@ function closeRenderRows(full) {
 function rowKrw(r) { return r.balance != null ? Math.round(r.balance * (r.cur === 'KRW' ? 1 : r.rate)) : null; }
 function rowCalc(r) {
   const balKrw = rowKrw(r); if (balKrw == null) return null;
-  const depNative = Number(r.deposit) || 0; const depKrw = r.cur === 'KRW' ? depNative : Math.round(depNative * r.rate);
+  let depNative = 0, depKrw = 0;
+  const rawDep = Number(r.deposit) || 0;
+  if (r.cur === 'KRW') {
+    depNative = Math.round(rawDep);
+    depKrw = depNative;
+  } else if (r.depMode === 'KRW') {
+    depKrw = Math.round(rawDep);
+    depNative = r.rate > 0 ? Math.round((depKrw / r.rate) * 100) / 100 : 0;
+  } else {
+    depNative = rawDep;
+    depKrw = Math.round(depNative * r.rate);
+  }
   const pv = r.pv; const isStart = !pv || (r.ex && r.ex.isStart);
   if (isStart) { const principal = r.principal != null ? Math.round(Number(r.principal)) : balKrw; const prnN = r.cur === 'KRW' ? principal : (r.rate ? principal / r.rate : r.balance); const cumReturn = balKrw - principal; const deposited = Math.max(principal, 0); return { isStart: true, balKrw, depKrw: 0, depNative: 0, principal, principalNative: prnN, deposited, withdrawn: 0, monthlyReturn: 0, cumReturn, cumReturnRate: deposited > 0 ? cumReturn / deposited : 0 }; }
   const prevPrn = Number(pv.principal) || 0; const prevPrnN = pv.principalNative != null ? Number(pv.principalNative) : (r.cur !== 'KRW' && pv.fxRate ? prevPrn / Number(pv.fxRate) : prevPrn);
@@ -2978,7 +3053,7 @@ function closeUpdatePreview() {
   if (!CL) return;
   let assets = 0, liab = 0, cash = 0, hasCash = false;
   CL.rows.forEach((r, i) => { const k = rowKrw(r); if (k != null) { assets += k; if (r.group === 'cash') { cash += k; hasCash = true; } }
-    if (r.a.trackPerformance) { const c = rowCalc(r); const $c = $(`cl-calc-${i}`); if ($c) $c.innerHTML = c ? (c.isStart ? `<span>잔고 ${fmtNum(c.balKrw)}</span><span>투입 ${fmtNum(c.deposited)}</span><span>시작 누적 <b class="${c.cumReturnRate >= 0 ? 'pos' : 'neg'}">${fmtSigned(c.cumReturn)} (${fmtPct(c.cumReturnRate)})</b></span>` : `<span>잔고 ${fmtNum(c.balKrw)}</span><span>투입 ${fmtNum(c.deposited)}${c.withdrawn ? ` · 회수 ${fmtNum(c.withdrawn)}` : ''}</span><span>월수익 <b class="${c.monthlyReturn >= 0 ? 'pos' : 'neg'}">${fmtSigned(c.monthlyReturn)}</b></span><span>누적 <b class="${c.cumReturnRate >= 0 ? 'pos' : 'neg'}">${fmtPct(c.cumReturnRate)}</b></span>`) : ''; } });
+    if (r.a.trackPerformance) { const c = rowCalc(r); const $c = $(`cl-calc-${i}`); if ($c) { const fxDep = (c && !c.isStart && r.cur !== 'KRW' && c.depKrw) ? (r.depMode === 'KRW' ? `<span>≈ ${c.depNative >= 0 ? '+' : '−'}${escapeHtml(CUR_SIGN[r.cur] || '')}${fmtNative(Math.abs(c.depNative), r.cur)}</span>` : `<span>환산 ${fmtSigned(c.depKrw)}</span>`) : ''; $c.innerHTML = c ? (c.isStart ? `<span>잔고 ${fmtNum(c.balKrw)}</span><span>투입 ${fmtNum(c.deposited)}</span><span>시작 누적 <b class="${c.cumReturnRate >= 0 ? 'pos' : 'neg'}">${fmtSigned(c.cumReturn)} (${fmtPct(c.cumReturnRate)})</b></span>` : `<span>잔고 ${fmtNum(c.balKrw)}</span>${fxDep}<span>투입 ${fmtNum(c.deposited)}${c.withdrawn ? ` · 회수 ${fmtNum(c.withdrawn)}` : ''}</span><span>월수익 <b class="${c.monthlyReturn >= 0 ? 'pos' : 'neg'}">${fmtSigned(c.monthlyReturn)}</b></span><span>누적 <b class="${c.cumReturnRate >= 0 ? 'pos' : 'neg'}">${fmtPct(c.cumReturnRate)}</b></span>`) : ''; } } });
   CL.liabRows.forEach(r => { if (r.balance != null) liab += Math.round(r.balance); });
   const $fks = $('cl-fixed-keep-sum');
   if ($fks) {
@@ -3010,7 +3085,7 @@ async function closeSaveStep1() {
       cashflowInclude: isCashAcc(a), trackPerformance: !!a.trackPerformance, assetsCategory: a.trackPerformance ? (a.assetsCategory || null) : null,
       balance: r.balance, balanceKrw: balKrw, fxRate: r.cur === 'KRW' ? null : r.rate, memo: r.ex?.memo ?? null, asOf, createdAt: r.ex?.createdAt ?? serverTimestamp(), updatedAt: serverTimestamp(),
       deposit: null, depositKrw: null, principal: null, principalNative: null, deposited: null, withdrawn: null, monthlyReturn: null, cumReturn: null, cumReturnRate: null, isStart: false };
-    if (a.trackPerformance) { const c = rowCalc(r); Object.assign(base, { deposit: c.isStart ? null : c.depNative, depositKrw: c.isStart ? null : c.depKrw, principal: c.principal, principalNative: c.principalNative, deposited: c.deposited, withdrawn: c.withdrawn, monthlyReturn: c.monthlyReturn, cumReturn: c.cumReturn, cumReturnRate: c.cumReturnRate, isStart: c.isStart }); if (hasLaterMonDoc(a.id, ym)) chainAccs.push(a.id); }
+    if (a.trackPerformance) { const c = rowCalc(r); Object.assign(base, { deposit: c.isStart ? null : c.depNative, depositKrw: c.isStart ? null : c.depKrw, depInputCur: c.isStart ? null : (r.cur === 'KRW' ? 'KRW' : r.depMode), principal: c.principal, principalNative: c.principalNative, deposited: c.deposited, withdrawn: c.withdrawn, monthlyReturn: c.monthlyReturn, cumReturn: c.cumReturn, cumReturnRate: c.cumReturnRate, isStart: c.isStart }); if (hasLaterMonDoc(a.id, ym)) chainAccs.push(a.id); }
     batch.set(P.monthlyDoc(ym, a.id), sanitize(base)); nSet++;
   }
   for (const r of CL.liabRows) {
