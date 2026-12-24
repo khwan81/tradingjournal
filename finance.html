@@ -2771,7 +2771,7 @@ function renderAnTr() {
   const yms = periodYms().filter(y => monByYm.has(y));
   const labels = yms.map(ymShort);
   $('an-tr-mode-amt').classList.toggle('active', !anTrPct); $('an-tr-mode-pct').classList.toggle('active', anTrPct);
-  $('an-tr-sub').textContent = anTrPct ? '총투입(deposited) 기준 누적 수익률' : '총투입 원금 대비 평가액';
+  $('an-tr-sub').textContent = anTrPct ? '총투입(deposited) 기준 누적 수익률' : '순투입 원금 대비 평가액';
   const Ts = yms.map(y => totals(y));
   const hasTr = Ts.some(t => t.tracked > 0);
   $('an-inv-card').style.display = hasTr ? '' : 'none';
@@ -2816,7 +2816,7 @@ function closeApplyDraft(d) {
   for (const dr of d.rows || []) { const r = CL.rows.find(x => x.a.id === dr.id); if (!r) continue;
     if (!same(r.balance, dr.balance) || !same(r.deposit, dr.deposit) || !same(r.principal, dr.principal)) changed = true;
     r.balance = dr.balance ?? null; r.deposit = dr.deposit ?? null; r.principal = dr.principal ?? null; if (dr.rate) r.rate = dr.rate; if (r.balance != null) r.auto = false; }
-  for (const dl of d.liabs || []) { const r = CL.liabRows.find(x => x.l.id === dl.id); if (!r) continue; if (!same(r.balance, dl.balance)) changed = true; r.balance = dl.balance ?? null; }
+  for (const dl of d.liabs || []) { const r = CL.liabRows.find(x => x.l.id === dl.id); if (!r) continue; if (!same(r.balance, dl.balance)) { changed = true; r.auto = false; } r.balance = dl.balance ?? null; }
   if (d.salary !== undefined && !same(CL.salary, d.salary)) { CL.salary = d.salary; changed = true; }
   if (d.extra !== undefined && !same(CL.extra, d.extra)) { CL.extra = d.extra; changed = true; }
   if (d.incomePrefilled === false) CL.incomePrefilled = false;
@@ -2846,7 +2846,11 @@ function openCloseModal(ym) {
     return { a, ex, pv, cur, rate, balance, deposit: ex ? ex.deposit : null, principal: (prnPrefill != null && ex && Math.abs(prnPrefill - (Number(ex.balanceKrw) || 0)) > 0.5) ? prnPrefill : null, auto: !ex && a.noRevalue && pv != null,
       group: isCashAcc(a) ? 'cash' : a.trackPerformance ? 'track' : 'other' };
   });
-  const liabRows = liveLiabs().map(l => { const ex = liabDoc(ym, l.id); const pv = (() => { let b = null; for (const d of liabAll) if (d.liabKey === l.id && d.ym < ym && (!b || d.ym > b.ym)) b = d; return b; })(); return { l, ex, pv, balance: ex ? ex.balance : null }; });
+  const liabRows = liveLiabs().map(l => {
+    const ex = liabDoc(ym, l.id);
+    const pv = (() => { let b = null; for (const d of liabAll) if (d.liabKey === l.id && d.ym < ym && (!b || d.ym > b.ym)) b = d; return b; })();
+    return { l, ex, pv, balance: ex ? ex.balance : (pv ? pv.balance : null), auto: !ex && pv != null };
+  });
   const cf = cfByYm.get(ym) || null;
   const lastCf = lastCfBefore(ym);
   CL = {
@@ -2919,25 +2923,36 @@ function closeRenderRows(full) {
     }
     if (fixedKeepRows.length) {
       const fSum = fixedKeepRows.reduce((s, r) => s + (rowKrw(r) || 0), 0);
-      html += `<details class="cl-fixed-details"><summary><span>고정 자산 ${fixedKeepRows.length}건 유지 중 (${fixedKeepRows.map(r => escapeHtml(r.a.name)).join(', ')})</span><span>${fmtKo(fSum)} ▸</span></summary>`;
+      html += `<details class="cl-fixed-details"><summary><span>고정 자산 ${fixedKeepRows.length}건 유지 중 (${fixedKeepRows.map(r => escapeHtml(r.a.name)).join(', ')})</span><span><b id="cl-fixed-keep-sum" style="font-weight:500;">${fmtKo(fSum)}</b> ▸</span></summary>`;
       fixedKeepRows.forEach(r => { html += closeRowHtml(r, CL.rows.indexOf(r)); });
       html += `</details>`;
     }
     if (CL.liabRows.length) {
-      html += `<div class="grp-label">부채</div>`;
-      CL.liabRows.forEach((r, i) => { html += `<div class="cl-row"><div class="n">${escapeHtml(r.l.name)}${r.l.mortgage ? ' <span class="badge">담보</span>' : ''}<small>${r.pv ? `${r.pv.ym === prevYm(CL.ym) ? '전월' : ymShort(r.pv.ym)} ${fmtNum(r.pv.balance)}` : '첫 입력'}</small></div>${wrapIn('KRW', `<input class="cl-in" data-liab="${i}" inputmode="numeric" placeholder="${r.ex ? '비우면 삭제' : '0 또는 잔고'}" value="${r.balance != null ? fmtNum(r.balance) : ''}">`)}</div>`; });
+      const liabRowHtml = (r, i) => `<div class="cl-row"><div class="n">${escapeHtml(r.l.name)}${r.l.mortgage ? ' <span class="badge">담보</span>' : ''}<small>${r.pv ? `${r.pv.ym === prevYm(CL.ym) ? '전월' : ymShort(r.pv.ym)} ${fmtNum(r.pv.balance)}${r.auto ? ' · 자동 유지' : ''}` : '첫 입력'}</small></div>${wrapIn('KRW', `<input class="cl-in ${r.auto ? 'auto' : ''}" data-liab="${i}" inputmode="numeric" placeholder="${r.ex ? '비우면 삭제' : '0 또는 잔고'}" value="${r.balance != null ? fmtNum(r.balance) : ''}">`)}</div>`;
+      const liabOpen = CL.liabRows.filter(r => !r.pv && r.balance == null);
+      const liabKeep = CL.liabRows.filter(r => r.pv || r.balance != null);
+      if (liabOpen.length) {
+        html += `<div class="grp-label">부채</div>`;
+        liabOpen.forEach(r => { html += liabRowHtml(r, CL.liabRows.indexOf(r)); });
+      }
+      if (liabKeep.length) {
+        const lSum = liabKeep.reduce((s, r) => s + (r.balance != null ? Math.round(r.balance) : 0), 0);
+        html += `<details class="cl-fixed-details"><summary><span>대출 · 부채 ${liabKeep.length}건 유지 중 (${liabKeep.map(r => escapeHtml(r.l.name)).join(', ')})</span><span><b id="cl-liab-keep-sum" style="font-weight:500;">${fmtKo(lSum)}</b> ▸</span></summary>`;
+        liabKeep.forEach(r => { html += liabRowHtml(r, CL.liabRows.indexOf(r)); });
+        html += `</details>`;
+      }
     }
     if (!hasAnyMaster) {
       html = `<div class="empty-state">등록된 계좌가 없습니다<div class="hint" style="margin:6px 0 12px;">먼저 입출금·투자 계좌를 등록해야 마감을 시작할 수 있습니다</div><button class="btn-p" id="btn-cl-goto-acc">계좌 추가하러 가기</button></div>`;
     } else {
-      html += `<p class="note-line" style="margin-top:8px;">잔고가 0원이면 <b>0</b>을 입력하세요. 빈칸은 결산에서 제외(수정 시 삭제)됩니다.</p>`;
+      html += `<p class="note-line" style="margin-top:8px;">잔고가 0원이면 <b>0</b>을 입력하세요. 빈칸은 결산에서 제외(수정 시 삭제)됩니다. 대출·고정자산은 전월 값이 자동 유지되며 필요할 때만 펼쳐서 수정합니다.</p>`;
     }
     $r.innerHTML = html;
     const $ga = $('btn-cl-goto-acc'); if ($ga) $ga.onclick = () => { closeOv('ov-close'); go('settings'); openAccountModal(null); };
     $r.querySelectorAll('[data-bal]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur, false); const i = +el.dataset.bal; CL.rows[i].balance = parseNum(el.value); CL.rows[i].auto = false; el.classList.remove('auto'); closeUpdatePreview(); closeSaveDraft(); }));
     $r.querySelectorAll('[data-dep]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur, true); const i = +el.dataset.dep; CL.rows[i].deposit = parseNum(el.value); const b = $r.querySelector(`[data-sign="${i}"]`); if (b) b.classList.toggle('on', el.value.trim().startsWith('-')); closeUpdatePreview(); closeSaveDraft(); }));
     $r.querySelectorAll('[data-prn]').forEach(el => el.addEventListener('input', () => { fmtLive(el, el.dataset.cur, false); const i = +el.dataset.prn; CL.rows[i].principal = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
-    $r.querySelectorAll('[data-liab]').forEach(el => el.addEventListener('input', () => { fmtLive(el, 'KRW', false); const i = +el.dataset.liab; CL.liabRows[i].balance = parseNum(el.value); closeUpdatePreview(); closeSaveDraft(); }));
+    $r.querySelectorAll('[data-liab]').forEach(el => el.addEventListener('input', () => { fmtLive(el, 'KRW', false); const i = +el.dataset.liab; CL.liabRows[i].balance = parseNum(el.value); CL.liabRows[i].auto = false; el.classList.remove('auto'); closeUpdatePreview(); closeSaveDraft(); }));
     $r.querySelectorAll('[data-sign]').forEach(b => {
       b.addEventListener('pointerdown', e => e.preventDefault());
       b.addEventListener('click', () => { const el = $r.querySelector(`[data-dep="${b.dataset.sign}"]`); if (!el) return; const v = el.value.trim();
@@ -2965,6 +2980,16 @@ function closeUpdatePreview() {
   CL.rows.forEach((r, i) => { const k = rowKrw(r); if (k != null) { assets += k; if (r.group === 'cash') { cash += k; hasCash = true; } }
     if (r.a.trackPerformance) { const c = rowCalc(r); const $c = $(`cl-calc-${i}`); if ($c) $c.innerHTML = c ? (c.isStart ? `<span>잔고 ${fmtNum(c.balKrw)}</span><span>투입 ${fmtNum(c.deposited)}</span><span>시작 누적 <b class="${c.cumReturnRate >= 0 ? 'pos' : 'neg'}">${fmtSigned(c.cumReturn)} (${fmtPct(c.cumReturnRate)})</b></span>` : `<span>잔고 ${fmtNum(c.balKrw)}</span><span>투입 ${fmtNum(c.deposited)}${c.withdrawn ? ` · 회수 ${fmtNum(c.withdrawn)}` : ''}</span><span>월수익 <b class="${c.monthlyReturn >= 0 ? 'pos' : 'neg'}">${fmtSigned(c.monthlyReturn)}</b></span><span>누적 <b class="${c.cumReturnRate >= 0 ? 'pos' : 'neg'}">${fmtPct(c.cumReturnRate)}</b></span>`) : ''; } });
   CL.liabRows.forEach(r => { if (r.balance != null) liab += Math.round(r.balance); });
+  const $fks = $('cl-fixed-keep-sum');
+  if ($fks) {
+    const fSum = CL.rows.filter(r => r.group === 'other' && r.a.noRevalue && Number(r.a.revalueMonth) !== monthOf(CL.ym)).reduce((s, r) => s + (rowKrw(r) || 0), 0);
+    $fks.textContent = fmtKo(fSum);
+  }
+  const $lks = $('cl-liab-keep-sum');
+  if ($lks) {
+    const lSum = CL.liabRows.filter(r => r.pv || r.balance != null).reduce((s, r) => s + (r.balance != null ? Math.round(r.balance) : 0), 0);
+    $lks.textContent = fmtKo(lSum);
+  }
   CL.preview = { assets, liab, net: assets - liab, cash: hasCash ? cash : null };
   const exRe = CL.rows.filter(r => isRealEstate(r.a)).reduce((s, r) => s + (rowKrw(r) || 0), 0);
   const exMg = CL.liabRows.filter(r => isMortgage(r.l)).reduce((s, r) => s + (r.balance != null ? Math.round(r.balance) : 0), 0);
@@ -3070,7 +3095,7 @@ function closeRenderStep2() {
   html += `<div class="cf-line tap" data-ov="fixed"><span class="n">고정 지출 <span class="badge auto">정기 ${fix.length}건</span><small>${fix.map(i => `${escapeHtml(i.name)}${i.kind === 'event' ? `(${monthOf(ym)}월)` : ''}`).join(' · ') || '정기 지출 없음'}</small></span><span class="a neg" id="cl-s2-fix">${fmtOut(fixedSum)}</span><span class="chev">›</span></div>`;
   html += line(`저축·투자로 이동 <span class="badge auto">결산</span>`, '추적 자산 입출금 합 · 회수가 크면 +', fmtOut(saving), saving < 0 ? 'pos' : 'neg');
   if (mortRaw > 0) {
-    html += `<div class="cf-line"><span class="n"><label class="chk-inline" style="color:var(--text);font-size:var(--fs-md);"><input type="checkbox" id="cl-mort-chk"${CL.excludeMortPrincipal !== false ? ' checked' : ''}><span>주담대 원금 상환 제외 <span class="badge">자동 감지</span></span></label><small>전월 대비 주담대 감소분 — 소비가 아닌 자산 이동으로 처리</small></span><span class="a dim">${fmtOut(mortRaw)}</span></div>`;
+    html += `<div class="cf-line"><span class="n"><label class="chk-inline" style="color:var(--text);font-size:var(--fs-md);"><input type="checkbox" id="cl-mort-chk"${CL.excludeMortPrincipal !== false ? ' checked' : ''}><span>주담대 원금 상환 제외 <span class="badge">자동 감지</span></span></label><small>전월 대비 감소분 — 정기 지출에 원리금이 이미 있거나 여러 달치를 한 번에 갱신했다면 체크 해제</small></span><span class="a dim">${fmtOut(mortRaw)}</span></div>`;
   }
   html += `<div class="cl-row"><div class="n">자금이동 보정 <span class="badge">선택</span><small>비추적 예적금·대출상환(+) · 예금만기 유입(−)</small></div>${wrapIn('KRW', `<input class="cl-in" id="cl-adj" inputmode="numeric" placeholder="0" value="${CL.cashAdj ? fmtNum(CL.cashAdj) : ''}">`)}<button type="button" tabindex="-1" class="cl-sign${CL.cashAdj < 0 ? ' on' : ''}" id="cl-adj-sign" title="부호 전환">±</button></div>`;
   html += line('현금성 잔고 변화', cashNow != null && cashPrev != null ? `${fmtNum(cashNow)} − ${fmtNum(cashPrev)}` : cashNow == null ? '현금성 계좌 잔고 없음' : `전월(${ymLabel(prevYm(ym))}) 잔고 없음`, delta != null ? fmtSigned(delta) : '—', delta != null ? (delta >= 0 ? 'pos' : 'neg') : '');

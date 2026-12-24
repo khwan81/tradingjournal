@@ -10,7 +10,7 @@
  *   3) Firestore / Auth / 환율 API — SW 패스
  * ============================================================ */
 
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const APP_CACHE     = `tj-app-${CACHE_VERSION}`;
 const CDN_CACHE     = `tj-cdn-${CACHE_VERSION}`;
 
